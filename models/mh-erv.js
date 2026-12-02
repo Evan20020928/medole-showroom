@@ -28,7 +28,8 @@ Object.keys(SP).forEach(id=>{const s=SP[id];
   DATA.specs[id]={cat:'erv',...CAT[id],inch,cmh:String(s.Q),duct:String(s.N),size:s.L+'*'+s.W+'*'+s.H,L:s.L,L1:s.L1,W:s.W,W1:s.W1,W2:s.W2,H:s.H,H1:s.H1,C:s.C,G:s.G,N:s.N};});
 
 const T_BRK=2.5,B_BRK=40,LEG=40,HOLE_R=6;
-let TH=null;   // resolved at build time (three.js loads after the model files)
+let TH=null;
+const ERV_PULL=false;   // 濾網／芯體抽取互動開關
 /* textures made once: heat-exchange core (stacked plates, fine diagonal layer lines) and white PM2.5 pleats */
 let CORE_M=null,FIL_M=null,BOARD_M=null;
 function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new TH.CanvasTexture(c);t.encoding=TH.sRGBEncoding;t.wrapS=t.wrapT=TH.RepeatWrapping;t.anisotropy=8;return t;}
@@ -127,7 +128,8 @@ function build(K,id){
   movers.push(doorMv,
     {kind:'slideD',name:'全熱交換芯體',g:core,dist:Dc*0.55,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 55%']]},
     {kind:'slideD',name:'PM2.5 濾網（2 片）',g:filters,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]});
-  movers.forEach(mv=>K.movers.push(mv));
+  /* 濾網／芯體抽取互動暫時關閉：待確認實際濾網位置與配置後再開（改成 true 即恢復） */
+  if(ERV_PULL)movers.forEach(mv=>K.movers.push(mv));
 
   /* dimensions: overall length on the front, hanger spacing on the back, width on the right, height on the left */
   K.dim([x0,0,fz],[x1,0,fz],[0,0,90],String(L));
