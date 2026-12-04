@@ -416,7 +416,7 @@ function makeKit(group,center){
       p.position.set(CX(x),h,CZ(d));return add(p);
     },
     /* label anchor: code / name / optional tag, normal as [nx,ny,nz] in plan (x,h,d) */
-    /* 維修口建議（model-specific override）：{x,d} = 開口中心（機型座標），w = 沿長度 x，dd = 沿深度 d，title/note 文字 */
+    /* 維修孔建議（model-specific override）：{x,d} = 開口中心（機型座標），w = 沿長度 x，dd = 沿深度 d，title/note 文字 */
     service(o){K.svc=o;},
     tag(x,h,d,n,code,name,extra){anchors.push({p:new T.Vector3(CX(x),h,CZ(d)),n:new T.Vector3(n[0],n[1],n[2]),code,name,tag:extra});},
     dim(a,b,off,txt){dims.push({a:new T.Vector3(CX(a[0]),a[1],CZ(a[2])),b:new T.Vector3(CX(b[0]),b[1],CZ(b[2])),off:new T.Vector3(off[0],off[1],off[2]),txt});}
@@ -449,7 +449,7 @@ function dispose(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
 
 /* ---------- product ---------- */
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
-/* ---------- 維修口（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
+/* ---------- 維修孔（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
 const SVC_SIZE={'MD-70LBDN':[1200,900],'MD-70LBAD':[1300,700],'MD-100LB':[1200,700],'MD-130LB':[1000,600],'MD-140LB':[1200,700],'MD-210LB':[1400,700],'MD-250LB':[1400,700],'MD-300LBD':[1600,900]};
 let svcGroup=null,svcLift=0,svcT=0,springGroup=null,baseLift=0;
 /* ---------- 減震彈簧組（使用者 Rhino 模型）：每個吊耳孔下方一組，牙條穿過吊耳 ---------- */
@@ -463,7 +463,7 @@ function springAssets(){if(SPRING)return SPRING;const D=window.MEDOLE_SPRING;if(
   const zinc=new T.MeshStandardMaterial({color:lin(new T.Color(0xc9ced3)),metalness:.85,roughness:.32,envMapIntensity:1});
   SPRING={rubber:geo(D.rubber),metal:geo(D.metal),top:geo(D.top),coil:new T.TubeGeometry(new Helix(),420,1.25,10,false),
     mRub:new T.MeshStandardMaterial({color:lin(new T.Color(0x1b1c1e)),roughness:.85}),mZinc:zinc,
-    mCoil:new T.MeshStandardMaterial({color:lin(new T.Color(0xb7bcc1)),metalness:.9,roughness:.28}),
+    mCoil:new T.MeshStandardMaterial({color:lin(new T.Color(0x18191b)),roughness:.75}),   /* 彈簧外包黑色橡膠 */
     rod:new T.CylinderGeometry(4.76,4.76,1,16)};return SPRING;}
 function addSprings(g,K){const A=springAssets();if(!A||!K.ears.length)return null;const G=new T.Group();
   K.ears.forEach(e=>{const s=new T.Group(),t=e.h1-e.h0;   /* local frame = Rhino frame (z up), cap top z=13 under the ear plate */
@@ -489,8 +489,7 @@ function buildService(g,K,def){
     const cb=K.anchors.find(a=>a.code==='CB'),alongX=hx>=hz;let ox=0,oz=0;
     if(cb){const dx=(cb.p.x-cx)/hx,dz=(cb.p.z-cz)/hz;   /* 沿機體長邊往電器盒那一端偏；電器盒在長邊中段時才往深度方向偏 */
       if(alongX?Math.abs(dx)>0.25:Math.abs(dz)<=0.25)ox=Math.sign(dx)*300;else oz=Math.sign(dz)*300;}
-    const sz=SVC_SIZE[def&&def.id];   /* 官網各機型建議維修口（長 × 寬，長邊沿機體長向）；有指定尺寸者開口置中 */
-    if(sz){ox=oz=0;}
+    const sz=SVC_SIZE[def&&def.id];   /* 官網各機型建議維修孔（長 × 寬，長邊沿機體長向）；有指定尺寸者開口置中 */
     const A=sz?sz[0]:900,B=sz?sz[1]:600;
     const ax=sz?true:alongX;   /* 指定尺寸：長邊沿機型長向 x（型錄 W） */
     o={cx:cx+ox,cz:cz+oz,sx:ax?A:B,sz:ax?B:A,title:'建議維修孔 '+A+' × '+B+' mm'};}
@@ -518,7 +517,7 @@ function buildService(g,K,def){
   seg(new T.Vector3(rx,y,b0),new T.Vector3(rx,y,b1));[b0,b1].forEach(z=>seg(new T.Vector3(ex,y,z),new T.Vector3(rx+(left?-15:15),y,z)));
   const tw=svcText([{t:String(o.sx),fs:46,y:30,w:800}],260,60);tw.position.set(o.cx,y+1,fz-34);S.add(tw);
   const td=svcText([{t:String(o.sz),fs:46,y:30,w:800}],260,60);td.position.set(rx+(left?34:-34),y+1,o.cz);td.rotation.z=PI/2;S.add(td);
-  const ttl=svcText([{t:o.title,fs:40,y:34,w:800,c:'#ffffff',bg:'#0e7d84'}],Math.max(900,o.sx+200),70);   /* 只顯示建議維修口尺寸 */
+  const ttl=svcText([{t:o.title,fs:40,y:34,w:800,c:'#ffffff',bg:'#0e7d84'}],Math.max(900,o.sx+200),70);   /* 只顯示建議維修孔尺寸 */
   ttl.position.set(o.cx,y+1,fz+95);S.add(ttl);
   S.traverse(c=>{if(c.material){c.userData.op0=c.material.opacity;c.material.transparent=true;}});
   S.visible=false;g.add(S);return S;}
