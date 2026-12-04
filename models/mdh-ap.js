@@ -122,8 +122,8 @@ function build(K,id){
       if(t>10){const lw=Math.max(6,t-8),lh=fh*0.7,lb=new TH.Mesh(new TH.PlaneGeometry(lw,lh),labelMat(LABELS[i],lw,lh));lb.position.set(K.cx((xa+xb)/2),fhc,K.cz(fd1+0.6));K.addMesh(lb);}});   // 濾網側邊白色標籤
     movers.push({kind:'slideD',name:name,g,dist:fdep*(0.42+i*0.07),door:doorMv,view:0.3,labels:[['in','收回','原位'],['side','抽出','側拉']]});});
   movers.forEach(mv=>K.movers.push(mv));
-  /* 維修口（官網：濾網門側須預留 600 以上）：開在濾網門下方、往門外側延伸，濾網可直接往外抽出 */
-  K.service({x:(ax0+ax1)/2,d:dF+120,w:600,dd:600,title:'建議維修孔 600 × 600 mm',note:'官網建議濾網門側預留 600 以上・開在濾網門下方往外'});
+  /* 維修孔 900 × 600（使用者指定）：長邊沿機體長向，中心對齊濾網維修門（x＝門中心，d＝門板面） */
+  K.service({x:(ax0+ax1)/2,d:dF,w:900,dd:600,title:'建議維修孔 900 × 600 mm'});
 
   /* 尺寸線：含法蘭總長 778、吊孔距 680、寬 420（含控制盒）、高 240 */
   const dFr=dF+CBD;
