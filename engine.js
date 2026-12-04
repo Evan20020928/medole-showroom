@@ -461,16 +461,26 @@ function springAssets(){if(SPRING)return SPRING;const D=window.MEDOLE_SPRING;if(
   /* coil rebuilt from the Rhino spring: wire Ø2.5, mean Ø27.5, pitch 4, z −12.75 → 6.75 */
   class Helix extends T.Curve{getPoint(t,o=new T.Vector3()){const z0=-12.75,z1=6.75,a=-2.75+(z1-z0)/4*2*PI*t;return o.set(13.75*Math.cos(a),13.75*Math.sin(a),z0+(z1-z0)*t);}}
   const zinc=new T.MeshStandardMaterial({color:lin(new T.Color(0xc9ced3)),metalness:.85,roughness:.32,envMapIntensity:1});
-  SPRING={rubber:geo(D.rubber),metal:geo(D.metal),top:geo(D.top),coil:new T.TubeGeometry(new Helix(),420,1.25,10,false),
+    /* 黑色減震軟墊（210–300 用，實品照片）：吊耳上方圓角方塊軟墊（中間穿孔）＋吊耳下方圓柱軟墊 */
+  const pad=(()=>{const a=17,b=22,r=8,sh=new T.Shape();sh.moveTo(-a+r,-b);sh.lineTo(a-r,-b);sh.quadraticCurveTo(a,-b,a,-b+r);sh.lineTo(a,b-r);sh.quadraticCurveTo(a,b,a-r,b);
+    sh.lineTo(-a+r,b);sh.quadraticCurveTo(-a,b,-a,b-r);sh.lineTo(-a,-b+r);sh.quadraticCurveTo(-a,-b,-a+r,-b);const h=new T.Path();h.absarc(0,0,5.5,0,2*PI,true);sh.holes.push(h);
+    return new T.ExtrudeGeometry(sh,{depth:10,bevelEnabled:true,bevelThickness:2,bevelSize:2,bevelSegments:3,curveSegments:10});})();
+  const cyl=new T.CylinderGeometry(15,15.5,14,32);cyl.rotateX(PI/2);
+  SPRING={rubber:geo(D.rubber),seat:geo(D.seat),lower:geo(D.lower),top:geo(D.top),pad,cyl,coil:new T.TubeGeometry(new Helix(),420,1.25,10,false),
     mRub:new T.MeshStandardMaterial({color:lin(new T.Color(0x1b1c1e)),roughness:.85}),mZinc:zinc,
     mCoil:new T.MeshStandardMaterial({color:lin(new T.Color(0x18191b)),roughness:.75}),   /* 彈簧外包黑色橡膠 */
     rod:new T.CylinderGeometry(4.76,4.76,1,16)};return SPRING;}
+const PAD_MODELS=['MD-210LB','MD-250LB','MD-300LBD'];
 function addSprings(g,K){const A=springAssets();if(!A||!K.ears.length)return null;const G=new T.Group();
   K.ears.forEach(e=>{const s=new T.Group(),t=e.h1-e.h0;   /* local frame = Rhino frame (z up), cap top z=13 under the ear plate */
     s.rotation.x=-PI/2;s.position.set(K.cx(e.x),e.h0-13,K.cz(e.d));
     const add=(geo,m,dz)=>{const o=new T.Mesh(geo,m);o.castShadow=true;o.position.z=dz||0;s.add(o);return o;};
-    add(A.rubber,A.mRub);add(A.metal,A.mZinc);add(A.coil,A.mCoil);add(A.top,A.mZinc,t-6);   // 上方墊圈＋螺帽壓在吊耳頂面
-    const zt=13+t+9+40,zb=-38,rod=add(A.rod,A.mZinc,(zt+zb)/2);rod.scale.y=zt-zb;rod.rotation.x=PI/2;   // 3/8" 牙條
+    let zt,zb;
+    if(PAD_MODELS.includes(K.id)){   /* 黑色軟墊：上方方塊軟墊 z 13+t..13+t+14、下方圓柱軟墊 z −1..13；墊圈＋螺帽照原位上下移 */
+      add(A.pad,A.mRub,13+t+2);add(A.cyl,A.mRub,6);add(A.lower,A.mZinc,15);add(A.top,A.mZinc,t-6+14);zt=13+t+14+9+40;zb=-23;}
+    else{add(A.rubber,A.mRub);add(A.seat,A.mZinc);add(A.lower,A.mZinc);add(A.coil,A.mCoil);add(A.top,A.mZinc,t-6);   // 上方墊圈＋螺帽壓在吊耳頂面
+      zt=13+t+9+40;zb=-38;}
+    const rod=add(A.rod,A.mZinc,(zt+zb)/2);rod.scale.y=zt-zb;rod.rotation.x=PI/2;   // 3/8" 牙條
     G.add(s);});
   g.add(G);return G;}
 function svcText(lines,wmm,hmm,opt){const k=4,W=Math.round(wmm*k),H=Math.round(hmm*k);
@@ -531,7 +541,7 @@ function buildProduct(def,vkey){
   if(product){turntable.remove(product);dispose(product);}
   plates.length=0;
   const g=new T.Group();const K=makeKit(g,def.center);
-  def.build(K,parseVariant(def,vkey));
+  K.id=def.id;def.build(K,parseVariant(def,vkey));
   springGroup=addSprings(g,K);
   // dimension lines
   dimGroup=new T.Group();
