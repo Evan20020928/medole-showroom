@@ -123,7 +123,7 @@ function build(K,id){
     movers.push({kind:'slideD',name:name,g,dist:fdep*(0.42+i*0.07),door:doorMv,view:0.3,labels:[['in','收回','原位'],['side','抽出','側拉']]});});
   movers.forEach(mv=>K.movers.push(mv));
   /* 維修孔 900 × 600（使用者指定）：長邊沿機體長向，中心對齊濾網維修門（x＝門中心，d＝門板面） */
-  K.service({x:(ax0+ax1)/2,d:dF,w:900,dd:600,title:'建議維修孔 900 × 600 mm'});
+  K.service({x:0,d:dF+300,w:900,dd:600,title:'建議維修孔 900 × 600 mm'});   /* 使用者示意：開口內緣貼齊機體前面（維修門／控制盒側），往外 600；長向置中於機體 */
 
   /* 尺寸線：含法蘭總長 778、吊孔距 680、寬 420（含控制盒）、高 240 */
   const dFr=dF+CBD;
