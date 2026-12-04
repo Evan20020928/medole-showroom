@@ -596,15 +596,23 @@ function planFold(f,obs){
 }
 const PULLHINT={dh:'按「側拉」會把濾網從側邊抽出，並轉到回風側方便觀看；三折式濾網會邊抽邊折（30°、45°）。接回風箱時，濾網從回風箱側面的抽取孔抽出。',
   erv:'先按維修門「拆下」：螺絲轉開退出、門板退出漸隱；再分別抽出全熱交換芯體與 PM2.5 濾網。',
-  ap:'先按維修門「卸下」：兩顆黑色旋鈕轉開，握不鏽鋼把手把整片門取下；五道濾網可各自從側邊抽出（由回風側起：不鏽鋼 → 中效 → 甲醛 → 活性碳 → PM2.5）。'};
+  ap:'先按維修門「卸下」：兩顆黑色旋鈕轉開，握不鏽鋼把手把整片門取下；五道濾網可各自抽出，或按「同時抽出」一起抽出（各片快慢不同、錯開起步）；由回風側起：不鏽鋼 → 中效 → 甲醛 → 活性碳 → PM2.5。'};
+/* 「同時抽出」群組：按鈕狀態由成員決定 */
+const pullState=mv=>mv.kind==='all'?(mv.members.every(o=>o.state==='side')?'side':mv.members.every(o=>!o.state)?'in':''):(mv.state||'in');
 function renderPull(){{const ph=document.querySelector('.pullhint');if(ph&&current.id)ph.textContent=PULLHINT[catOf(current.id)]||PULLHINT.dh;}
   const box=$('pullBox');if(!box)return;box.hidden=!movers.length;if(!movers.length)return;
   $('pullRows').innerHTML=movers.map((mv,i)=>'<div class="portlbl">'+esc(mv.name)+'</div>'+(mv.labels||[['in','收回','原位'],['side','側拉',mv.fold?'抽出 2/3・折疊':'50%']]).map(([id,n,sp])=>
-    '<button type="button" class="chip" data-i="'+i+'" data-id="'+id+'" aria-pressed="'+((mv.state||'in')===id?'true':'false')+'"><b>'+n+'</b><span>'+sp+'</span></button>').join('')).join('');
+    '<button type="button" class="chip" data-i="'+i+'" data-id="'+id+'" aria-pressed="'+(pullState(mv)===id?'true':'false')+'"><b>'+n+'</b><span>'+sp+'</span></button>').join('')).join('');
   $('pullRows').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const mv=movers[+b.dataset.i],id=b.dataset.id;
+    if(mv.kind==='all'){   /* 同時抽出／收回：各濾網錯開起步、各自不同時長，緩起緩停（速度有快慢變化） */
+      const out=id!=='in',n=mv.members.length;
+      mv.members.forEach((o,k)=>{const r=out?k:n-1-k;o.state=out?'side':null;o.anim={from:o.g.position.z,to:out?o.dist:0,t:-(r*0.16),dur:(mv.durs||[])[k]||1.2};});
+      if(out&&mv.door)mv.door.state='side';renderPull();
+      if(out){setPlaying(false);state.angleGoal=orbit.th+(mv.view!=null?mv.view:PI+0.55);}return;}
+    mv.anim=null;
     mv.state=id==='in'?null:id;
     if(id!=='in'&&mv.door)mv.door.state='side';                                            // pulling a part out opens its access door first
-    if(id==='in'&&mv.kind==='door')movers.forEach(o=>{if(o.door===mv)o.state=null;});      // closing the door puts the parts back first
+    if(id==='in'&&mv.kind==='door')movers.forEach(o=>{if(o.door===mv){o.state=null;o.anim=null;}});      // closing the door puts the parts back first
     renderPull();
     if(id!=='in'){   // stop the turntable and turn the relevant side toward the viewer (default: back / return side, a little to the pull side)
       setPlaying(false);state.angleGoal=orbit.th+(mv.view!=null?mv.view:PI+0.55);}});
@@ -1046,7 +1054,11 @@ function frame(now){
           o.material.opacity=o.userData.op*(1-e);if(o.userData.tr)o.renderOrder=2;}});return;}
       if(mv.kind==='slideD'){ // part sliding straight out through the door (+d), only once the door is (nearly) open
         const open=!mv.door||(mv.door.t||0)>0.97,goal=mv.state==='side'&&open?mv.dist:0;
+        if(mv.anim&&(open||mv.anim.to===0)){const a=mv.anim;a.t+=dt;const p=Math.max(0,Math.min(1,a.t/a.dur)),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;   // ease-in-out cubic
+          mv.g.position.z=a.from+(a.to-a.from)*e;if(p>=1)mv.anim=null;return;}
+        if(mv.anim)return;
         mv.g.position.z+=(goal-mv.g.position.z)*Math.min(1,dt*3);return;}
+      if(mv.kind==='all')return;
       const gx=mv.state==='side'?-mv.side:0,gy=mv.state==='down'?-mv.down:0;mv.g.position.x+=(gx-mv.g.position.x)*k;mv.g.position.y+=(gy-mv.g.position.y)*k;
       if(mv.state==='down')need=Math.max(need,mv.down-mv.hMin+20);});
     lift+=(need-lift)*k;}

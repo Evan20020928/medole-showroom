@@ -121,6 +121,9 @@ function build(K,id){
       else{const tab=new TH.Mesh(new TH.BoxGeometry(t+2,40,18),fm.frameBlk);tab.position.set(K.cx((xa+xb)/2),fhc,K.cz(fd1-9));K.addMesh(tab);}   // 甲醛網：黑色拉帶
       if(t>10){const lw=Math.max(6,t-8),lh=fh*0.7,lb=new TH.Mesh(new TH.PlaneGeometry(lw,lh),labelMat(LABELS[i],lw,lh));lb.position.set(K.cx((xa+xb)/2),fhc,K.cz(fd1+0.6));K.addMesh(lb);}});   // 濾網側邊白色標籤
     movers.push({kind:'slideD',name:name,g,dist:fdep*(0.42+i*0.07),door:doorMv,view:0.3,labels:[['in','收回','原位'],['side','抽出','側拉']]});});
+  /* 五道濾網同時抽出：各自時長不同（PM2.5 最厚最慢、甲醛最薄最快），錯開起步 */
+  movers.splice(1,0,{kind:'all',name:'五道濾網同時抽出',members:movers.filter(o=>o.kind==='slideD'),durs:[1.25,1.5,0.95,1.7,2.1],door:doorMv,view:0.3,
+    labels:[['in','全部收回','依序'],['side','同時抽出','快慢不同']],g:new TH.Group()});
   movers.forEach(mv=>K.movers.push(mv));
   /* 維修孔 900 × 600（使用者指定）：長邊沿機體長向，中心對齊濾網維修門（x＝門中心，d＝門板面） */
   K.service({x:0,d:dF-20,w:900,dd:600,title:'建議維修孔 900 × 600 mm'});   /* 使用者俯視示意：長向置中於機體；前後涵蓋機體大部分（內緣距背面約 40），往維修門側外伸約 280 */
