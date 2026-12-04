@@ -140,7 +140,7 @@ function chamferRect(pw,ph,c){const s=new T.Shape(),a=pw/2,b=ph/2;s.moveTo(-a+c,
 function makeKit(group,center){
   const CX=x=>x-center.x,CZ=d=>d-center.d,anchors=[],dims=[];
   let tgt=group;const add=o=>{tgt.add(o);return o;};
-  const K={anchors,dims,mat,PI,FRAME_ROD:2,movers:[],obstacles:[],cx:CX,cz:CZ,
+  const K={anchors,dims,mat,PI,FRAME_ROD:2,movers:[],obstacles:[],svc:null,cx:CX,cz:CZ,
     /* build parts inside a child group (so they can be moved later, e.g. a filter that slides out) */
     group(fn){const g=new T.Group(),prev=tgt;tgt.add(g);tgt=g;try{fn();}finally{tgt=prev;}return g;},
     addMesh(o){return add(o);},
@@ -414,6 +414,8 @@ function makeKit(group,center){
       p.position.set(CX(x),h,CZ(d));return add(p);
     },
     /* label anchor: code / name / optional tag, normal as [nx,ny,nz] in plan (x,h,d) */
+    /* 維修口建議（model-specific override）：{x,d} = 開口中心（機型座標），w = 沿長度 x，dd = 沿深度 d，title/note 文字 */
+    service(o){K.svc=o;},
     tag(x,h,d,n,code,name,extra){anchors.push({p:new T.Vector3(CX(x),h,CZ(d)),n:new T.Vector3(n[0],n[1],n[2]),code,name,tag:extra});},
     dim(a,b,off,txt){dims.push({a:new T.Vector3(CX(a[0]),a[1],CZ(a[2])),b:new T.Vector3(CX(b[0]),b[1],CZ(b[2])),off:new T.Vector3(off[0],off[1],off[2]),txt});}
   };
@@ -445,6 +447,50 @@ function dispose(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
 
 /* ---------- product ---------- */
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
+/* ---------- 維修口（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
+let svcGroup=null,svcLift=0,svcT=0;
+function svcText(lines,wmm,hmm,opt){const k=4,W=Math.round(wmm*k),H=Math.round(hmm*k);
+  const t=canvasTex(W,H,(g)=>{g.clearRect(0,0,W,H);g.textAlign=opt&&opt.align||'center';g.textBaseline='middle';
+    lines.forEach((l,i)=>{const fs=l.fs*k;g.font=(l.w||700)+' '+fs+'px "Noto Sans TC", Archivo, sans-serif';const x=g.textAlign==='left'?6:W/2,y=l.y*k;
+      if(l.bg){const tw=g.measureText(l.t).width+fs*0.9;g.fillStyle=l.bg;const bx=g.textAlign==='left'?0:W/2-tw/2;g.beginPath();g.roundRect?g.roundRect(bx,y-fs*0.78,tw,fs*1.56,fs*0.4):g.rect(bx,y-fs*0.78,tw,fs*1.56);g.fill();}
+      g.fillStyle=l.c||'#0b5c63';g.fillText(l.t,g.textAlign==='left'?x+(l.bg?fs*0.45:0):x,y);});},true);
+  const m=new T.Mesh(new T.PlaneGeometry(wmm,hmm),new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));m.rotation.x=-PI/2;m.renderOrder=12;return m;}
+function buildService(g,K,def){
+  const bb=new T.Box3();g.updateMatrixWorld(true);
+  g.children.forEach(c=>{if(c!==dimGroup)bb.expandByObject(c);});if(bb.isEmpty())return null;
+  const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,hx=(bb.max.x-bb.min.x)/2,hz=(bb.max.z-bb.min.z)/2;
+  let o;
+  if(K.svc){o=Object.assign({},K.svc);o.cx=K.cx(o.x);o.cz=K.cz(o.d);o.sx=o.w;o.sz=o.dd;}
+  else{   /* 除濕機：官網建議 900 × 600，900 沿機體長邊；開口中心往電器盒方向偏約 300（實際施工較好維修） */
+    const cb=K.anchors.find(a=>a.code==='CB'),alongX=hx>=hz;let ox=0,oz=0;
+    if(cb){const dx=(cb.p.x-cx)/hx,dz=(cb.p.z-cz)/hz;   /* 沿機體長邊往電器盒那一端偏；電器盒在長邊中段時才往深度方向偏 */
+      if(alongX?Math.abs(dx)>0.25:Math.abs(dz)<=0.25)ox=Math.sign(dx)*300;else oz=Math.sign(dz)*300;}
+    o={cx:cx+ox,cz:cz+oz,sx:alongX?900:600,sz:alongX?600:900,title:'建議維修孔 900 × 600 mm',note:cb?'開口中心往電器盒方向偏約 300 mm，維修較方便':'官網建議尺寸'};}
+  const level=bb.min.y-100,TH=9;   // 天花板面：機體（含吊耳）最低點往下 100（型錄「最小 100」）
+  const S=new T.Group();S.userData.lift=Math.max(0,-(level-TH)+30);
+  const x0=Math.min(bb.min.x,o.cx-o.sx/2)-200,x1=Math.max(bb.max.x,o.cx+o.sx/2)+200,z0=Math.min(bb.min.z,o.cz-o.sz/2)-150,z1=Math.max(bb.max.z,o.cz+o.sz/2)+250;
+  /* ceiling board with the cut-out (shape y = −world z) */
+  const sh=new T.Shape();sh.moveTo(x0,-z0);sh.lineTo(x1,-z0);sh.lineTo(x1,-z1);sh.lineTo(x0,-z1);sh.lineTo(x0,-z0);
+  const hp=new T.Path(),a0=o.cx-o.sx/2,a1=o.cx+o.sx/2,b0=o.cz-o.sz/2,b1=o.cz+o.sz/2;hp.moveTo(a0,-b0);hp.lineTo(a0,-b1);hp.lineTo(a1,-b1);hp.lineTo(a1,-b0);hp.lineTo(a0,-b0);sh.holes.push(hp);
+  const board=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:TH,bevelEnabled:false}),new T.MeshStandardMaterial({color:lin(new T.Color(0xeeece6)),roughness:.95,transparent:true,opacity:.72,depthWrite:false,side:T.DoubleSide}));
+  board.rotation.x=-PI/2;board.position.y=level-TH;board.renderOrder=1;board.receiveShadow=true;S.add(board);
+  /* teal outline of the opening + faint access volume up to the unit */
+  const lm=new T.LineBasicMaterial({color:new T.Color('#12a3ab'),depthTest:false,transparent:true});
+  const ring=y=>{const l=new T.LineLoop(new T.BufferGeometry().setFromPoints([new T.Vector3(a0,y,b0),new T.Vector3(a1,y,b0),new T.Vector3(a1,y,b1),new T.Vector3(a0,y,b1)]),lm);l.renderOrder=11;S.add(l);};
+  ring(level+0.5);ring(level-TH);
+  const vol=new T.Mesh(new T.BoxGeometry(o.sx,bb.min.y-level,o.sz),new T.MeshBasicMaterial({color:new T.Color('#2fb3b6'),transparent:true,opacity:.1,depthWrite:false}));vol.position.set(o.cx,(level+bb.min.y)/2,o.cz);vol.renderOrder=3;S.add(vol);
+  /* dimension lines on the board: width along x (front edge), depth along z (right edge) */
+  const seg=(p,q)=>{const l=new T.Line(new T.BufferGeometry().setFromPoints([p,q]),lm);l.renderOrder=11;S.add(l);},y=level+1;
+  const fz=b1+70,left=o.cx<cx,ex=left?a0:a1,rx=ex+(left?-70:70);   /* depth dimension on the side away from the unit */
+  seg(new T.Vector3(a0,y,fz),new T.Vector3(a1,y,fz));seg(new T.Vector3(a0,y,b1),new T.Vector3(a0,y,fz+15));seg(new T.Vector3(a1,y,b1),new T.Vector3(a1,y,fz+15));
+  seg(new T.Vector3(rx,y,b0),new T.Vector3(rx,y,b1));[b0,b1].forEach(z=>seg(new T.Vector3(ex,y,z),new T.Vector3(rx+(left?-15:15),y,z)));
+  const tw=svcText([{t:String(o.sx),fs:46,y:30,w:800}],260,60);tw.position.set(o.cx,y+1,fz-34);S.add(tw);
+  const td=svcText([{t:String(o.sz),fs:46,y:30,w:800}],260,60);td.position.set(rx+(left?34:-34),y+1,o.cz);td.rotation.z=PI/2;S.add(td);
+  const ttl=svcText([{t:o.title,fs:40,y:34,w:800,c:'#ffffff',bg:'#0e7d84'},{t:o.note||'',fs:28,y:92,w:600,c:'#20484c'}],Math.max(900,o.sx+200),120);
+  ttl.position.set(o.cx,y+1,fz+120);S.add(ttl);
+  S.traverse(c=>{if(c.material){c.userData.op0=c.material.opacity;c.material.transparent=true;}});
+  S.visible=false;g.add(S);return S;}
+
 const labelsEl=$('labels');
 function buildProduct(def,vkey){
   if(product){turntable.remove(product);dispose(product);}
@@ -461,6 +507,7 @@ function buildProduct(def,vkey){
     seg(A.clone().sub(n).sub(dd),A.clone().add(n).add(dd));seg(B.clone().sub(n).sub(dd),B.clone().add(n).add(dd));
     return {p:A.clone().add(B).multiplyScalar(.5),txt:dm.txt};});
   g.add(dimGroup);dimGroup.visible=state.dims;
+  svcGroup=buildService(g,K,def);svcLift=svcGroup?svcGroup.userData.lift:0;
   g.scale.setScalar(MM);g.position.y=discH+0.003;
   product=g;turntable.add(product);
   /* side pull stops before anything in its path (e.g. the drain head): travel = min(50 %, gap to the nearest obstacle − 3 mm) */
@@ -554,7 +601,7 @@ canvas.addEventListener('dblclick',()=>setView('iso'));
 function clampR(r){return Math.min(orbit.rMax,Math.max(orbit.rMin,r));}
 
 /* ---------- state & controls ---------- */
-const state={playing:!reduce,dir:1,rpm:3,tags:true,dims:false,angle:0,angleGoal:null};
+const state={playing:!reduce,dir:1,rpm:3,tags:true,dims:false,svc:false,angle:0,angleGoal:null};
 function clearViewPressed(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed','false'));}
 function setView(v){const [th,ph]=VIEWS[v];let d=th-orbit.thGoal;d=Math.atan2(Math.sin(d),Math.cos(d));orbit.thGoal+=d;orbit.phGoal=ph;orbit.rGoal=fitRadius();
   setPlaying(false);state.angleGoal=0;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v?'true':'false'));}
@@ -565,6 +612,10 @@ $('btnDir').onclick=()=>{state.dir*=-1;$('dirTxt').textContent=state.dir>0?'逆�
 $('inSpeed').oninput=e=>{state.rpm=+e.target.value;$('outSpeed').textContent=state.rpm.toFixed(1)+' rpm';};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('btnTags').onclick=e=>{state.tags=!state.tags;e.currentTarget.setAttribute('aria-pressed',state.tags);};
+let svcCam=null;
+$('btnSvc').onclick=e=>{state.svc=!state.svc;e.currentTarget.setAttribute('aria-pressed',state.svc);
+  if(state.svc){svcCam={r:orbit.rGoal,ph:orbit.phGoal};orbit.rGoal=orbit.rGoal*1.55;orbit.phGoal=0.62;}   /* 拉遠、從斜上方看整片天花板與開孔 */
+  else if(svcCam){orbit.rGoal=svcCam.r;orbit.phGoal=svcCam.ph;svcCam=null;}};
 $('btnDims').onclick=e=>{state.dims=!state.dims;e.currentTarget.setAttribute('aria-pressed',state.dims);if(dimGroup)dimGroup.visible=state.dims;};
 const sheet=$('sheet');
 $('sheetToggle').onclick=()=>{const c=sheet.dataset.collapsed!=='true';sheet.dataset.collapsed=c;$('sheetToggle').setAttribute('aria-expanded',!c);
@@ -944,7 +995,10 @@ function frame(now){
         mv.g.position.z+=(goal-mv.g.position.z)*Math.min(1,dt*3);return;}
       const gx=mv.state==='side'?-mv.side:0,gy=mv.state==='down'?-mv.down:0;mv.g.position.x+=(gx-mv.g.position.x)*k;mv.g.position.y+=(gy-mv.g.position.y)*k;
       if(mv.state==='down')need=Math.max(need,mv.down-mv.hMin+20);});
-    lift+=(need-lift)*k;product.position.y=discH+0.003+lift*MM;}
+    lift+=(need-lift)*k;}
+  if(product){const goal=state.svc&&svcGroup?1:0;svcT+=Math.sign(goal-svcT)*Math.min(Math.abs(goal-svcT),dt*1.6);const e=svcT*svcT*(3-2*svcT);
+    if(svcGroup){svcGroup.visible=svcT>0.005;if(svcGroup.visible)svcGroup.traverse(c=>{if(c.material)c.material.opacity=c.userData.op0*Math.max(0,(e-0.35)/0.65);});}
+    product.position.y=discH+0.003+(lift+e*svcLift)*MM;}
   const k=Math.min(1,dt*8);orbit.th+=(orbit.thGoal-orbit.th)*k;orbit.ph+=(orbit.phGoal-orbit.ph)*k;orbit.r+=(orbit.rGoal-orbit.r)*k;
   placeCamera();renderer.render(scene,camera);
   const w=canvas.clientWidth,h=canvas.clientHeight;

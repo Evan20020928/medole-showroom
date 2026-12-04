@@ -114,7 +114,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);overflow:hid
 
 .console{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:386px;margin-inline:auto;bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);width:fit-content}
-#btnTags,#btnDims{gap:0}
+#btnTags,#btnDims,#btnSvc{gap:0}
 .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}
 .sep{width:1px;height:26px;background:var(--line)}
 button{font:500 13px/1 var(--f-body);color:var(--fg);background:transparent;border:1px solid transparent;border-radius:8px;padding:9px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -153,8 +153,8 @@ button svg{width:16px;height:16px}
   .console{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));transform:none;max-width:none;
     flex-wrap:nowrap;justify-content:space-between;gap:2px;padding:5px;overflow-x:auto;scrollbar-width:none;bottom:max(10px,env(safe-area-inset-bottom,0px))}
   .console::-webkit-scrollbar{display:none}
-  .console .grp{flex-wrap:nowrap;gap:1px}
-  .console button{padding:8px 8px;min-height:42px;font-size:13px;flex:none}
+  .console .grp{flex-wrap:nowrap;gap:1px;flex:none}
+  .console button{padding:8px 5px;min-height:42px;font-size:13px;flex:none}
   .console button.primary{min-width:42px}
   .speed,#dirTxt,.lbl-long{display:none}
   .sep{display:block;height:22px;flex:none}
@@ -352,6 +352,7 @@ html.solo .modelbtn{display:none}
     <div class="grp">
       <button id="btnTags" aria-pressed="true"><span class="lbl-long">風口</span>標示</button>
       <button id="btnDims" aria-pressed="false">尺寸<span class="lbl-long">線</span></button>
+      <button id="btnSvc" aria-pressed="false" title="顯示天花板建議維修孔">維修<span class="lbl-long">口</span></button>
       <button id="btnFull" hidden aria-pressed="false" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </nav>
