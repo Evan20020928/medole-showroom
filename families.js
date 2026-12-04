@@ -2,6 +2,12 @@
 (function(){
 const F=window.MEDOLE_FAMILIES=window.MEDOLE_FAMILIES||{};
 
+/* 電器盒出線孔：Ø25 開孔＋外圈黑色橡膠護線圈（線材不顯示）。axis/dir = 開孔所在面的法線 */
+F.gland=function(K,axis,dir,x,h,d){const m=K.mat;
+  K.lathe(axis,dir,x,h,d,[[0.01,0.5],[10.6,0.5],[10.6,0]],m.hole,32);                                   // 孔內（深色）
+  F._gm=F._gm||new THREE.MeshStandardMaterial({color:new THREE.Color(0x141416).convertSRGBToLinear(),roughness:.85,side:THREE.DoubleSide});
+  K.lathe(axis,dir,x,h,d,[[10.6,0],[10.6,1.3],[11.6,2.5],[15.6,2.5],[16.5,1.3],[16.5,0]],F._gm,40);};   // 黑色橡膠護線圈（外徑約 33）
+
 /* Family A: MD-30LB / MD-A40LB / MD-40LBD / MD-70LBD — control box on the left end, hanger brackets on both ends,
    8" oval outlet on the front face, natural return through a back filter or an optional return box. */
 F.A=function(K,P,v){
@@ -15,6 +21,7 @@ F.A=function(K,P,v){
   const C=P.ctrl;K.box(C.x0,C.x1,P.base,H,C.d0,C.d1,m.body2,3);
   K.box(C.gx0,C.x0,C.gh0,C.gh1,C.d0,C.gd1,m.body);
   {const gw=C.gd1-C.d0,gh=C.gh1-C.gh0,w=Math.min(gw*0.72,gh*0.44);K.warnLabel(C.gx0,(C.gh0+C.gh1)/2,(C.d0+C.gd1)/2,w,w*2,'x-');}   // 電源警告貼紙
+  F.gland(K,'z',1,(C.x0+C.x1)/2,110,C.d1);   // 出線孔：電器盒前側面，離機底 110、置中
   /* hanger brackets (ear at holes.h) */
   const HB=P.holes;
   HB.d.forEach(d=>{const n={x:-18,d,r:6,dir:'-x'};K.bracket(0,P.brL,d,P.brW,HB.h,28,null,[n]);});   // 長條開口：由機體側一路開到吊耳外緣（實品照片）
@@ -167,7 +174,8 @@ F.C=function(K,P,v){
   F.basePlates(K,{xL:[0,B.x0],xR:[B.x1,P.L],d:P.plates.d,w:P.plates.w,slot:P.plates.slot});
   /* front-mounted control box (電氣蓋) */
   const C=P.ctrl;K.box(C.x0,C.x1,C.h0,C.h1,B.d1,B.d1+C.dd,m.body2,3);
-  {const Hc=C.h1-C.h0,w=Math.min(C.dd*0.62,Hc*0.2);K.warnLabel(C.x0,C.h0+Hc*0.7,B.d1+C.dd/2,w,w*2,'x-');}   // 電源警告貼紙：電器盒側面（端面方向，實品照片）
+  {const Hc=C.h1-C.h0,w=Math.min(C.dd*0.62,Hc*0.2);K.warnLabel(C.x0,C.h0+Hc*0.7,B.d1+C.dd/2,w,w*2,'x-');}
+  F.gland(K,'x',-1,C.x0,110,B.d1+C.dd/2);   // 出線孔：電器盒側面（端面方向，實品照片），離機底 110、置中   // 電源警告貼紙：電器盒側面（端面方向，實品照片）
   [[C.x0+12,C.h0+12],[C.x1-12,C.h0+12],[C.x0+12,C.h1-12],[C.x1-12,C.h1-12]].forEach(([x,h])=>K.screw(x,h,B.d1+C.dd,1,3.5));
   /* supply: boxes with flat-oval outlets */
   let sTip=B.d1,sTop=0;
