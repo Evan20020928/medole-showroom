@@ -464,7 +464,7 @@ function springAssets(){if(SPRING)return SPRING;const D=window.MEDOLE_SPRING;if(
     /* 黑色減震軟墊（210–300 用，實品照片）：吊耳上方圓角方塊軟墊（中間穿孔）＋吊耳下方圓柱軟墊 */
   const pad=(()=>{const a=12,b=15,r=6,sh=new T.Shape();sh.moveTo(-a+r,-b);sh.lineTo(a-r,-b);sh.quadraticCurveTo(a,-b,a,-b+r);sh.lineTo(a,b-r);sh.quadraticCurveTo(a,b,a-r,b);
     sh.lineTo(-a+r,b);sh.quadraticCurveTo(-a,b,-a,b-r);sh.lineTo(-a,-b+r);sh.quadraticCurveTo(-a,-b,-a+r,-b);const h=new T.Path();h.absarc(0,0,5.5,0,2*PI,true);sh.holes.push(h);
-    return new T.ExtrudeGeometry(sh,{depth:10,bevelEnabled:true,bevelThickness:2,bevelSize:2,bevelSegments:3,curveSegments:10});})();
+    return new T.ExtrudeGeometry(sh,{depth:4,bevelEnabled:true,bevelThickness:1.5,bevelSize:1.5,bevelSegments:3,curveSegments:10});})();
   const cyl=new T.CylinderGeometry(15,15.5,14,32);cyl.rotateX(PI/2);
   SPRING={rubber:geo(D.rubber),seat:geo(D.seat),lower:geo(D.lower),top:geo(D.top),pad,cyl,coil:new T.TubeGeometry(new Helix(),420,1.25,10,false),
     mRub:new T.MeshStandardMaterial({color:lin(new T.Color(0x1b1c1e)),roughness:.85}),mZinc:zinc,
@@ -477,7 +477,7 @@ function addSprings(g,K){const A=springAssets();if(!A||!K.ears.length)return nul
     const add=(geo,m,dz)=>{const o=new T.Mesh(geo,m);o.castShadow=true;o.position.z=dz||0;s.add(o);return o;};
     let zt,zb;
     if(PAD_MODELS.includes(K.id)){   /* 黑色軟墊：上方方塊軟墊 z 13+t..13+t+14、下方圓柱軟墊 z −1..13；墊圈＋螺帽照原位上下移 */
-      add(A.pad,A.mRub,13+t+2);add(A.cyl,A.mRub,6);add(A.lower,A.mZinc,15);add(A.top,A.mZinc,t-6+14);zt=13+t+14+9+40;zb=-23;}
+      add(A.pad,A.mRub,13+t+1.5);add(A.cyl,A.mRub,6);add(A.lower,A.mZinc,15);add(A.top,A.mZinc,t-6+7);zt=13+t+7+9+40;zb=-23;}
     else{add(A.rubber,A.mRub);add(A.seat,A.mZinc);add(A.lower,A.mZinc);add(A.coil,A.mCoil);add(A.top,A.mZinc,t-6);   // 上方墊圈＋螺帽壓在吊耳頂面
       zt=13+t+9+40;zb=-38;}
     const rod=add(A.rod,A.mZinc,(zt+zb)/2);rod.scale.y=zt-zb;rod.rotation.x=PI/2;   // 3/8" 牙條
