@@ -472,7 +472,11 @@ function buildService(g,K,def){
   /* ceiling board with the cut-out (shape y = −world z) */
   const sh=new T.Shape();sh.moveTo(x0,-z0);sh.lineTo(x1,-z0);sh.lineTo(x1,-z1);sh.lineTo(x0,-z1);sh.lineTo(x0,-z0);
   const hp=new T.Path(),a0=o.cx-o.sx/2,a1=o.cx+o.sx/2,b0=o.cz-o.sz/2,b1=o.cz+o.sz/2;hp.moveTo(a0,-b0);hp.lineTo(a0,-b1);hp.lineTo(a1,-b1);hp.lineTo(a1,-b0);hp.lineTo(a0,-b0);sh.holes.push(hp);
-  const board=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:TH,bevelEnabled:false}),new T.MeshStandardMaterial({color:lin(new T.Color(0xeeece6)),roughness:.95,transparent:true,opacity:.72,depthWrite:false,side:T.DoubleSide}));
+  /* 天花板：暖灰石膏板＋600 格 T-bar 線，和白色旋轉台明顯區隔 */
+  const ct=canvasTex(256,256,(c)=>{c.fillStyle='#8c8373';c.fillRect(0,0,256,256);for(let i=0;i<2600;i++){c.fillStyle=Math.random()<.5?'rgba(255,255,255,.10)':'rgba(70,60,45,.08)';c.fillRect(Math.random()*256,Math.random()*256,2,2);}
+    c.fillStyle='#5c5549';c.fillRect(0,0,256,5);c.fillRect(0,0,5,256);},true);ct.wrapS=ct.wrapT=T.RepeatWrapping;ct.repeat.set(1/600,1/600);
+  const board=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:TH,bevelEnabled:false}),new T.MeshStandardMaterial({map:ct,roughness:.95,transparent:true,opacity:.93,depthWrite:false,side:T.DoubleSide}));
+  {const em=new T.LineBasicMaterial({color:new T.Color('#4a443b'),transparent:true});const l=new T.LineLoop(new T.BufferGeometry().setFromPoints([new T.Vector3(x0,level+0.3,z0),new T.Vector3(x1,level+0.3,z0),new T.Vector3(x1,level+0.3,z1),new T.Vector3(x0,level+0.3,z1)]),em);S.add(l);}   // 板邊深色外框
   board.rotation.x=-PI/2;board.position.y=level-TH;board.renderOrder=1;board.receiveShadow=true;S.add(board);
   /* teal outline of the opening + faint access volume up to the unit */
   const lm=new T.LineBasicMaterial({color:new T.Color('#12a3ab'),depthTest:false,transparent:true});
