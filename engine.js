@@ -140,7 +140,7 @@ function chamferRect(pw,ph,c){const s=new T.Shape(),a=pw/2,b=ph/2;s.moveTo(-a+c,
 function makeKit(group,center){
   const CX=x=>x-center.x,CZ=d=>d-center.d,anchors=[],dims=[];
   let tgt=group;const add=o=>{tgt.add(o);return o;};
-  const K={anchors,dims,mat,PI,FRAME_ROD:2,movers:[],obstacles:[],svc:null,cx:CX,cz:CZ,
+  const K={anchors,dims,mat,PI,FRAME_ROD:2,movers:[],obstacles:[],svc:null,ears:[],cx:CX,cz:CZ,
     /* build parts inside a child group (so they can be moved later, e.g. a filter that slides out) */
     group(fn){const g=new T.Group(),prev=tgt;tgt.add(g);tgt=g;try{fn();}finally{tgt=prev;}return g;},
     addMesh(o){return add(o);},
@@ -262,6 +262,8 @@ function makeKit(group,center){
     /* hanger bracket: ear at height h (top face), from face x outward to tip, centred on plan d */
     /* flat plate h0..h1 over x0..x1 × d0..d1 with real cut-outs: each notch = round hole (x,d,r) + slot running out to the plate edge in dir */
     plateCut(x0,x1,d0,d1,h0,h1,notches,m,inner){
+      /* hanger holes (吊耳孔) → 減震彈簧組 positions: every notch + round/slot holes r ≥ 5 (small r 3.2 screw holes excluded) */
+      (notches||[]).concat((inner||[]).filter(c=>c.r>=5)).forEach(c=>{if(!K.ears.some(e=>Math.abs(e.x-c.x)<1&&Math.abs(e.d-c.d)<1))K.ears.push({x:c.x,d:c.d,h0,h1});});
       const E={'-d':[],'+x':[],'+d':[],'-x':[]};(notches||[]).forEach(n=>E[n.dir].push(n));
       /* each notch = round hole r + a neck of half-width nw (default r = straight slot; nw<r = keyhole) running out to the edge */
       const P=[],arc=(cx,cd,r,a0,sw)=>{const n=Math.max(16,Math.round(sw/10));for(let i=0;i<=n;i++){const a=(a0-sw*i/n)*PI/180;P.push([cx+r*Math.cos(a),cd+r*Math.sin(a)]);}};
@@ -448,7 +450,29 @@ function dispose(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
 /* ---------- product ---------- */
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
 /* ---------- 維修口（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
-let svcGroup=null,svcLift=0,svcT=0;
+const SVC_SIZE={'MD-70LBDN':[1200,900],'MD-70LBAD':[1300,700],'MD-100LB':[1200,700],'MD-130LB':[1000,600],'MD-140LB':[1200,700],'MD-210LB':[1400,700],'MD-250LB':[1400,700],'MD-300LBD':[1600,900]};
+let svcGroup=null,svcLift=0,svcT=0,springGroup=null,baseLift=0;
+/* ---------- 減震彈簧組（使用者 Rhino 模型）：每個吊耳孔下方一組，牙條穿過吊耳 ---------- */
+let SPRING=null;
+function springAssets(){if(SPRING)return SPRING;const D=window.MEDOLE_SPRING;if(!D)return null;
+  const geo=o=>{const pb=Uint8Array.from(atob(o.p),c=>c.charCodeAt(0)),ib=Uint8Array.from(atob(o.i),c=>c.charCodeAt(0));
+    const P=new Int16Array(pb.buffer),I=new Uint16Array(ib.buffer),F=new Float32Array(P.length);for(let i=0;i<P.length;i++)F[i]=P[i]*0.01;
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(F,3));g.setIndex(new T.BufferAttribute(I,1));g.computeVertexNormals();return g;};
+  /* coil rebuilt from the Rhino spring: wire Ø2.5, mean Ø27.5, pitch 4, z −12.75 → 6.75 */
+  class Helix extends T.Curve{getPoint(t,o=new T.Vector3()){const z0=-12.75,z1=6.75,a=-2.75+(z1-z0)/4*2*PI*t;return o.set(13.75*Math.cos(a),13.75*Math.sin(a),z0+(z1-z0)*t);}}
+  const zinc=new T.MeshStandardMaterial({color:lin(new T.Color(0xc9ced3)),metalness:.85,roughness:.32,envMapIntensity:1});
+  SPRING={rubber:geo(D.rubber),metal:geo(D.metal),top:geo(D.top),coil:new T.TubeGeometry(new Helix(),420,1.25,10,false),
+    mRub:new T.MeshStandardMaterial({color:lin(new T.Color(0x1b1c1e)),roughness:.85}),mZinc:zinc,
+    mCoil:new T.MeshStandardMaterial({color:lin(new T.Color(0xb7bcc1)),metalness:.9,roughness:.28}),
+    rod:new T.CylinderGeometry(4.76,4.76,1,16)};return SPRING;}
+function addSprings(g,K){const A=springAssets();if(!A||!K.ears.length)return null;const G=new T.Group();
+  K.ears.forEach(e=>{const s=new T.Group(),t=e.h1-e.h0;   /* local frame = Rhino frame (z up), cap top z=13 under the ear plate */
+    s.rotation.x=-PI/2;s.position.set(K.cx(e.x),e.h0-13,K.cz(e.d));
+    const add=(geo,m,dz)=>{const o=new T.Mesh(geo,m);o.castShadow=true;o.position.z=dz||0;s.add(o);return o;};
+    add(A.rubber,A.mRub);add(A.metal,A.mZinc);add(A.coil,A.mCoil);add(A.top,A.mZinc,t-6);   // 上方墊圈＋螺帽壓在吊耳頂面
+    const zt=13+t+9+40,zb=-38,rod=add(A.rod,A.mZinc,(zt+zb)/2);rod.scale.y=zt-zb;rod.rotation.x=PI/2;   // 3/8" 牙條
+    G.add(s);});
+  g.add(G);return G;}
 function svcText(lines,wmm,hmm,opt){const k=4,W=Math.round(wmm*k),H=Math.round(hmm*k);
   const t=canvasTex(W,H,(g)=>{g.clearRect(0,0,W,H);g.textAlign=opt&&opt.align||'center';g.textBaseline='middle';
     lines.forEach((l,i)=>{const fs=l.fs*k;g.font=(l.w||700)+' '+fs+'px "Noto Sans TC", Archivo, sans-serif';const x=g.textAlign==='left'?6:W/2,y=l.y*k;
@@ -457,7 +481,7 @@ function svcText(lines,wmm,hmm,opt){const k=4,W=Math.round(wmm*k),H=Math.round(h
   const m=new T.Mesh(new T.PlaneGeometry(wmm,hmm),new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));m.rotation.x=-PI/2;m.renderOrder=12;return m;}
 function buildService(g,K,def){
   const bb=new T.Box3();g.updateMatrixWorld(true);
-  g.children.forEach(c=>{if(c!==dimGroup)bb.expandByObject(c);});if(bb.isEmpty())return null;
+  g.children.forEach(c=>{if(c!==dimGroup&&c!==springGroup)bb.expandByObject(c);});if(bb.isEmpty())return null;
   const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,hx=(bb.max.x-bb.min.x)/2,hz=(bb.max.z-bb.min.z)/2;
   let o;
   if(K.svc){o=Object.assign({},K.svc);o.cx=K.cx(o.x);o.cz=K.cz(o.d);o.sx=o.w;o.sz=o.dd;}
@@ -465,7 +489,11 @@ function buildService(g,K,def){
     const cb=K.anchors.find(a=>a.code==='CB'),alongX=hx>=hz;let ox=0,oz=0;
     if(cb){const dx=(cb.p.x-cx)/hx,dz=(cb.p.z-cz)/hz;   /* 沿機體長邊往電器盒那一端偏；電器盒在長邊中段時才往深度方向偏 */
       if(alongX?Math.abs(dx)>0.25:Math.abs(dz)<=0.25)ox=Math.sign(dx)*300;else oz=Math.sign(dz)*300;}
-    o={cx:cx+ox,cz:cz+oz,sx:alongX?900:600,sz:alongX?600:900,title:'建議維修孔 900 × 600 mm',note:cb?'開口中心往電器盒方向偏約 300 mm，維修較方便':'官網建議尺寸'};}
+    const sz=SVC_SIZE[def&&def.id];   /* 官網各機型建議維修口（長 × 寬，長邊沿機體長向）；有指定尺寸者開口置中 */
+    if(sz){ox=oz=0;}
+    const A=sz?sz[0]:900,B=sz?sz[1]:600;
+    const ax=sz?true:alongX;   /* 指定尺寸：長邊沿機型長向 x（型錄 W） */
+    o={cx:cx+ox,cz:cz+oz,sx:ax?A:B,sz:ax?B:A,title:'建議維修孔 '+A+' × '+B+' mm'};}
   const level=bb.min.y-100,TH=9;   // 天花板面：機體（含吊耳）最低點往下 100（型錄「最小 100」）
   const S=new T.Group();S.userData.lift=Math.max(0,-(level-TH)+30);
   const x0=Math.min(bb.min.x,o.cx-o.sx/2)-200,x1=Math.max(bb.max.x,o.cx+o.sx/2)+200,z0=Math.min(bb.min.z,o.cz-o.sz/2)-150,z1=Math.max(bb.max.z,o.cz+o.sz/2)+250;
@@ -490,8 +518,8 @@ function buildService(g,K,def){
   seg(new T.Vector3(rx,y,b0),new T.Vector3(rx,y,b1));[b0,b1].forEach(z=>seg(new T.Vector3(ex,y,z),new T.Vector3(rx+(left?-15:15),y,z)));
   const tw=svcText([{t:String(o.sx),fs:46,y:30,w:800}],260,60);tw.position.set(o.cx,y+1,fz-34);S.add(tw);
   const td=svcText([{t:String(o.sz),fs:46,y:30,w:800}],260,60);td.position.set(rx+(left?34:-34),y+1,o.cz);td.rotation.z=PI/2;S.add(td);
-  const ttl=svcText([{t:o.title,fs:40,y:34,w:800,c:'#ffffff',bg:'#0e7d84'},{t:o.note||'',fs:28,y:92,w:600,c:'#20484c'}],Math.max(900,o.sx+200),120);
-  ttl.position.set(o.cx,y+1,fz+120);S.add(ttl);
+  const ttl=svcText([{t:o.title,fs:40,y:34,w:800,c:'#ffffff',bg:'#0e7d84'}],Math.max(900,o.sx+200),70);   /* 只顯示建議維修口尺寸 */
+  ttl.position.set(o.cx,y+1,fz+95);S.add(ttl);
   S.traverse(c=>{if(c.material){c.userData.op0=c.material.opacity;c.material.transparent=true;}});
   S.visible=false;g.add(S);return S;}
 
@@ -501,6 +529,7 @@ function buildProduct(def,vkey){
   plates.length=0;
   const g=new T.Group();const K=makeKit(g,def.center);
   def.build(K,parseVariant(def,vkey));
+  springGroup=addSprings(g,K);
   // dimension lines
   dimGroup=new T.Group();
   const lm=new T.LineBasicMaterial({color:new T.Color(getCss('--glow')||'#2fb3b6'),depthTest:false});
@@ -512,6 +541,8 @@ function buildProduct(def,vkey){
     return {p:A.clone().add(B).multiplyScalar(.5),txt:dm.txt};});
   g.add(dimGroup);dimGroup.visible=state.dims;
   svcGroup=buildService(g,K,def);svcLift=svcGroup?svcGroup.userData.lift:0;
+  baseLift=0;if(springGroup){const sb=new T.Box3().setFromObject(springGroup);baseLift=Math.max(0,-sb.min.y+2);}   /* springs hang below the body → raise the unit so they clear the turntable */
+  if(svcGroup)svcLift=Math.max(0,svcLift-baseLift);
   g.scale.setScalar(MM);g.position.y=discH+0.003;
   product=g;turntable.add(product);
   /* side pull stops before anything in its path (e.g. the drain head): travel = min(50 %, gap to the nearest obstacle − 3 mm) */
@@ -1002,7 +1033,7 @@ function frame(now){
     lift+=(need-lift)*k;}
   if(product){const goal=state.svc&&svcGroup?1:0;svcT+=Math.sign(goal-svcT)*Math.min(Math.abs(goal-svcT),dt*1.6);const e=svcT*svcT*(3-2*svcT);
     if(svcGroup){svcGroup.visible=svcT>0.005;if(svcGroup.visible)svcGroup.traverse(c=>{if(c.material)c.material.opacity=c.userData.op0*Math.max(0,(e-0.35)/0.65);});}
-    product.position.y=discH+0.003+(lift+e*svcLift)*MM;}
+    product.position.y=discH+0.003+(baseLift+lift+e*svcLift)*MM;}
   const k=Math.min(1,dt*8);orbit.th+=(orbit.thGoal-orbit.th)*k;orbit.ph+=(orbit.phGoal-orbit.ph)*k;orbit.r+=(orbit.rGoal-orbit.r)*k;
   placeCamera();renderer.render(scene,camera);
   const w=canvas.clientWidth,h=canvas.clientHeight;
