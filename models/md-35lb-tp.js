@@ -12,7 +12,8 @@
     F.topRidges(K,B.x0+2,B.x1-2,B.d0,B.d1,H);
     F.basePlates(K,{xL:[0,40],xR:[640,680],d:[92,232],w:60,slot:[20,660],t:5});
     K.box(40,212,8,H-2,B.d1,B.d1+58,m.body2,3);F.gland(K,'x',-1,40,110,B.d1+29);   // 出線孔：電器盒側面，離機底 110、置中
-    const fTip=F.filterSet(K,{src:'30',x0:225,x1:599,h0:32,h1:248,back:B.d0,carbon:false});   // 初效濾網（無甲醛），滑軌與拉帶構造同 MD-30LB
+    K.box(233,591,54,250,B.d0-0.4,B.d0,m.hole);   // 濾網後方深色開口（蒸發器），實品照片網子看起來是深色
+    const fTip=F.filterSet(K,{src:'30',x0:225,x1:599,h0:46,h1:258,back:B.d0,carbon:false});   // 初效濾網（無甲醛），滑軌與拉帶構造同 MD-30LB
     const dr=F.drain(K,{axis:'x',x:40,d:34,h:55,len:20});
     F.screws(K,[[242,161],[314,161],[242,61],[314,61]],B.d1);
     K.ovalDuct({x:488,d:B.d1,dir:1,hPlate:172,h:161,plateW:270,plateH:140,plateT:19,cone:27,od:193,len:47});
