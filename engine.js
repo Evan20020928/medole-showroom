@@ -466,11 +466,17 @@ function springAssets(){if(SPRING)return SPRING;const D=window.MEDOLE_SPRING;if(
     sh.lineTo(-a+r,b);sh.quadraticCurveTo(-a,b,-a,b-r);sh.lineTo(-a,-b+r);sh.quadraticCurveTo(-a,-b,-a+r,-b);const h=new T.Path();h.absarc(0,0,5.5,0,2*PI,true);sh.holes.push(h);
     return new T.ExtrudeGeometry(sh,{depth:4,bevelEnabled:true,bevelThickness:1.5,bevelSize:1.5,bevelSegments:3,curveSegments:10});})();
   const cyl=new T.CylinderGeometry(15,15.5,14,32);cyl.rotateX(PI/2);
+  const mRod=new T.MeshStandardMaterial({color:lin(new T.Color(0xb4bec4)),metalness:.55,roughness:.42,envMapIntensity:1.1});   /* 鍍鋅牙條（淺藍灰） */
   SPRING={rubber:geo(D.rubber),seat:geo(D.seat),lower:geo(D.lower),top:geo(D.top),pad,cyl,coil:new T.TubeGeometry(new Helix(),420,1.25,10,false),
-    mRub:new T.MeshStandardMaterial({color:lin(new T.Color(0x1b1c1e)),roughness:.85}),mZinc:zinc,
+    mRod,mRub:new T.MeshStandardMaterial({color:lin(new T.Color(0x1b1c1e)),roughness:.85}),mZinc:zinc,
     mCoil:new T.MeshStandardMaterial({color:lin(new T.Color(0x18191b)),roughness:.75}),   /* 彈簧外包黑色橡膠 */
     rod:new T.CylinderGeometry(4.76,4.76,1,16)};return SPRING;}
 const PAD_MODELS=['MD-210LB','MD-250LB','MD-300LBD'];
+/* 3/8" 全牙牙條：真實螺紋輪廓（外徑 9.5、牙底約 8.1、節距 1.59），依長度快取 */
+const ROD_CACHE={};
+function threadRod(len){const k=Math.round(len);if(ROD_CACHE[k])return ROD_CACHE[k];
+  const P=[new T.Vector2(0.01,0)],p=1.5875,n=Math.floor(k/p);for(let i=0;i<n;i++){const y=i*p;P.push(new T.Vector2(4.05,y+0.1),new T.Vector2(4.75,y+p*0.42),new T.Vector2(4.75,y+p*0.58),new T.Vector2(4.05,y+p-0.1));}
+  P.push(new T.Vector2(4.05,k),new T.Vector2(0.01,k));return ROD_CACHE[k]=new T.LatheGeometry(P,18);}
 function addSprings(g,K){const A=springAssets();if(!A||!K.ears.length)return null;const G=new T.Group();
   K.ears.forEach(e=>{const s=new T.Group(),t=e.h1-e.h0;   /* local frame = Rhino frame (z up), cap top z=13 under the ear plate */
     s.rotation.x=-PI/2;s.position.set(K.cx(e.x),e.h0-13,K.cz(e.d));
@@ -480,7 +486,7 @@ function addSprings(g,K){const A=springAssets();if(!A||!K.ears.length)return nul
       add(A.pad,A.mRub,13+t+1.5);add(A.cyl,A.mRub,6);add(A.lower,A.mZinc,15);add(A.top,A.mZinc,t-6+7);zt=13+t+7+9+40;zb=-23;}
     else{add(A.rubber,A.mRub);add(A.seat,A.mZinc);add(A.lower,A.mZinc);add(A.coil,A.mCoil);add(A.top,A.mZinc,t-6);   // 上方墊圈＋螺帽壓在吊耳頂面
       zt=13+t+9+40;zb=-38;}
-    const rod=add(A.rod,A.mZinc,(zt+zb)/2);rod.scale.y=zt-zb;rod.rotation.x=PI/2;   // 3/8" 牙條
+    const rod=add(threadRod(zt-zb),A.mRod,zb);rod.rotation.x=PI/2;   // 3/8" 全牙牙條（螺紋）
     G.add(s);});
   g.add(G);return G;}
 function svcText(lines,wmm,hmm,opt){const k=4,W=Math.round(wmm*k),H=Math.round(hmm*k);
