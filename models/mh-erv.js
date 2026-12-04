@@ -128,8 +128,7 @@ function build(K,id){
   movers.push(doorMv,
     {kind:'slideD',name:'全熱交換芯體',g:core,dist:Dc*0.55,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 55%']]},
     {kind:'slideD',name:'PM2.5 濾網（2 片）',g:filters,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]});
-  /* 維修口（官網：須預留 450 × 450）：開在維修門正下方、往門外側延伸，方便拆門抽芯體與濾網 */
-  K.service({x:acx,d:dF+125,w:450,dd:450,title:'建議維修孔 450 × 450 mm',note:'官網建議尺寸・開在維修門側（門下方往外）'});
+  K.service({fit:true,front:150});   /* 使用者：整機須能直上直下拆卸，電控箱／維修門側再留維修空間（型錄原寫 450 × 450） */
   /* 濾網／芯體抽取互動暫時關閉：待確認實際濾網位置與配置後再開（改成 true 即恢復） */
   if(ERV_PULL)movers.forEach(mv=>K.movers.push(mv));
 

@@ -484,7 +484,11 @@ function buildService(g,K,def){
   g.children.forEach(c=>{if(c!==dimGroup&&c!==springGroup)bb.expandByObject(c);});if(bb.isEmpty())return null;
   const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,hx=(bb.max.x-bb.min.x)/2,hz=(bb.max.z-bb.min.z)/2;
   let o;
-  if(K.svc){o=Object.assign({},K.svc);o.cx=K.cx(o.x);o.cz=K.cz(o.d);o.sx=o.w;o.sz=o.dd;}
+  if(K.svc&&K.svc.fit){   /* 整機可直上直下：開口涵蓋整機外框（含風管接頭、吊耳），並在電器盒／維修門側（+d）多留 front 維修空間；尺寸進位到 100 */
+    const up=v=>Math.ceil(v/100)*100,pad=K.svc.pad||20,fr=K.svc.front||150;
+    const sx=up(2*hx+2*pad),sz=up(2*hz+pad+fr),z0=bb.min.z-pad;
+    o={cx,cz:z0+sz/2,sx,sz,title:'建議維修孔 '+Math.max(sx,sz)+' × '+Math.min(sx,sz)+' mm'};}
+  else if(K.svc){o=Object.assign({},K.svc);o.cx=K.cx(o.x);o.cz=K.cz(o.d);o.sx=o.w;o.sz=o.dd;}
   else{   /* 除濕機：官網建議 900 × 600，900 沿機體長邊；開口中心往電器盒方向偏約 300（實際施工較好維修） */
     const cb=K.anchors.find(a=>a.code==='CB'),alongX=hx>=hz;let ox=0,oz=0;
     if(cb){const dx=(cb.p.x-cx)/hx,dz=(cb.p.z-cz)/hz;   /* 沿機體長邊往電器盒那一端偏；電器盒在長邊中段時才往深度方向偏 */
@@ -680,7 +684,7 @@ function specRows(id,def){
     r('整機 PM2.5 過濾效率','95% 以上','txt');
     r('馬達','DC 直流變頻','txt');
     r('機體材質',(def&&def.material)||'鍍鋅鋼板','txt');
-    r('維修孔',id==='MH-D2DCPMTHZ'?'':'須預留 450 × 450','txt');
+    r('建議維修孔',({'MH-D2DCPMTHZ':'1000 × 900','MH-D3DCPMTHZ':'1100 × 900','MH-D4DCPMTHZ':'1100 × 1100','MH-D6DCPMTHZ':'1200 × 1200','MH-D8DCPMTHZ':'1400 × 1200','MH-D10DCPMTHZ':'1500 × 1400','MH-D13DCPMTHZ':'1600 × 1500'}[id]||'')+' mm（整機可直上直下，電控箱側留維修空間）','txt');
     r('濾網保養','每 90 天自行檢查是否須更新','txt');
     return rows;}
   if(catOf(id)==='ap'){
@@ -701,7 +705,7 @@ function specRows(id,def){
     r('附屬裝置','過熱斷電保護、濾網阻塞偵測、火災斷電（附乾接點）、啟停乾接點','txt');
     r('選購裝置','WiFi APP 控制、空氣品質感測器（有線／無線）','txt');
     r('機體材質',(def&&def.material)||s.body,'txt');
-    r('維修孔','須預留 600 以上（濾網門側）','txt');
+    r('建議維修孔','900 × 600 mm','txt');
     return rows;}
   r('外型尺寸 W×D×H',s.size?s.size.replace(/\*/g,' × ')+' mm':'');
   r('除濕能力',s.cap30?s.cap30+' L/日 <small>(30℃/80%RH)</small>':'');
