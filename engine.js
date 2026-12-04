@@ -462,7 +462,7 @@ function springAssets(){if(SPRING)return SPRING;const D=window.MEDOLE_SPRING;if(
   class Helix extends T.Curve{getPoint(t,o=new T.Vector3()){const z0=-12.75,z1=6.75,a=-2.75+(z1-z0)/4*2*PI*t;return o.set(13.75*Math.cos(a),13.75*Math.sin(a),z0+(z1-z0)*t);}}
   const zinc=new T.MeshStandardMaterial({color:lin(new T.Color(0xc9ced3)),metalness:.85,roughness:.32,envMapIntensity:1});
     /* 黑色減震軟墊（210–300 用，實品照片）：吊耳上方圓角方塊軟墊（中間穿孔）＋吊耳下方圓柱軟墊 */
-  const pad=(()=>{const a=17,b=22,r=8,sh=new T.Shape();sh.moveTo(-a+r,-b);sh.lineTo(a-r,-b);sh.quadraticCurveTo(a,-b,a,-b+r);sh.lineTo(a,b-r);sh.quadraticCurveTo(a,b,a-r,b);
+  const pad=(()=>{const a=12,b=15,r=6,sh=new T.Shape();sh.moveTo(-a+r,-b);sh.lineTo(a-r,-b);sh.quadraticCurveTo(a,-b,a,-b+r);sh.lineTo(a,b-r);sh.quadraticCurveTo(a,b,a-r,b);
     sh.lineTo(-a+r,b);sh.quadraticCurveTo(-a,b,-a,b-r);sh.lineTo(-a,-b+r);sh.quadraticCurveTo(-a,-b,-a+r,-b);const h=new T.Path();h.absarc(0,0,5.5,0,2*PI,true);sh.holes.push(h);
     return new T.ExtrudeGeometry(sh,{depth:10,bevelEnabled:true,bevelThickness:2,bevelSize:2,bevelSegments:3,curveSegments:10});})();
   const cyl=new T.CylinderGeometry(15,15.5,14,32);cyl.rotateX(PI/2);
