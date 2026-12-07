@@ -1,12 +1,14 @@
 /* 米多力 強力遠程渦流扇（MDF-1200DCM1）
    外觀以官網產品圖為主、實拍照片補細節：噴集式出風口（細管＋有肋錐筒）→ 法蘭環 → 有肋前筒 → 香檳銀馬達段（吊架樞軸）→ 有肋後筒 → 擴口式圓唇吸風口（不鏽鋼網罩＋白色扇葉）。
    U 型吊架跨過機身、頂部 L 型安裝板（長孔）；後筒側面黑色控制盒（白色 MEDOLE、翹板開關、兩顆出線固定頭）。
-   尺寸：官網型錄 PDF 無法讀取，依照片比例估算（全長約 1235、筒身 Ø305、出風口 Ø215）。
+   尺寸：型錄外型 920 × 300 × 463 mm（DCM1 110V／DCM2 220V）。
    平面座標 mm：x = 軸向（出風口 −x → 吸風口 +x），d = 橫向（控制盒側 = +d），h = 高度。 */
 (function(){
 const DATA=window.MEDOLE_DATA=window.MEDOLE_DATA||{specs:{}};
-DATA.specs['MDF-1200DCM1']={cat:'vf',size:'約 1235 × 350 × 470',motor:'AC／DC 直流無刷馬達（可調轉速）',induce:'約出風口 20 倍',dir:'垂直、水平、對角、縱橫交錯皆可',
-  intake:'擴口式吸風口（不鏽鋼網罩）',outlet:'噴集式出風口（渦旋氣流）',body:'黑色有肋筒身＋香檳銀馬達段'};
+const SPEC={cat:'vf',size:'920*300*463',motor:'DC 直流無刷馬達',speeds:'12',cmh:'330～1200',w:'7～120',x4:'34／38／34／36',kg:'13.4',gkg:'14.5',
+  env:'5 ℃～40 ℃',control:'微電腦控制',mount:'吊頂／壁掛兩用',remote:'✓',rs485:'✓',drycon:'✓',output:'可選擇運轉或故障輸出',station:'1～8',ab:'✓',sensor:'●',thctl:'溫度 ±2 ℃、濕度 +3%～5% 自動控制',clean:'●'};
+DATA.specs['MDF-1200DCM1']=Object.assign({},SPEC,{power:'110 V／60 Hz／1φ'});
+DATA.specs['MDF-1200DCM2']=Object.assign({},SPEC,{power:'220 V／60 Hz／1φ'});
 
 let TH=null;
 function build(K){
@@ -20,7 +22,8 @@ function build(K){
   const white=new TH.MeshStandardMaterial({color:C(0xeeeeea),roughness:.45,side:TH.DoubleSide});
   const dark=new TH.MeshStandardMaterial({color:C(0x0b0b0c),roughness:.95,side:TH.DoubleSide});
 
-  const L=1235,X0=-L/2,hc=450,R=152.5,RR=158;
+  const KA=920/1235,KR=130/152.5;   /* 型錄 920 × 300 × 463：機身依原比例建模後，沿軸向 ×KA、徑向 ×KR 縮放（筒身 Ø260） */
+  const L=1235,X0=-L/2,hc=420,R=152.5,RR=158;
   const xN1=X0+110,xC1=X0+336,xF0=X0+344,xF1=X0+604,xM0=X0+612,xM1=X0+762,xB0=X0+770,xS=X0+1020,xB1=X0+1200,xp=(xM0+xM1)/2;
 
   /* 有肋筒（沿 x 軸）：r0→r1，n 條縱向凹槽 */
@@ -84,10 +87,10 @@ function build(K){
   });
   /* 樞軸：機身繞橫軸（d）傾斜 */
   const pivot=new TH.Group(),par=body.parent;par.remove(body);pivot.add(body);par.add(pivot);
-  pivot.position.set(K.cx(xp),hc,K.cz(0));body.position.set(-K.cx(xp),-hc,-K.cz(0));
+  pivot.position.set(K.cx(xp),hc,K.cz(0));body.position.set(-K.cx(xp),-hc,-K.cz(0));pivot.scale.set(KA,KR,KR);
 
   /* ---------- U 型吊架＋頂部 L 型安裝板（不隨機身傾斜） ---------- */
-  const HB=hc+R+78,AD=170;
+  const HB=hc-RR*KR+463-70,AD=142;   /* 總高 463（機身底 → 安裝板頂）、總寬 300（吊架外緣） */
   [1,-1].forEach(sd=>{K.box(xp-20,xp+20,hc-26,HB,sd>0?AD:-AD-6,sd>0?AD+6:-AD,blkM,6);
     K.lathe('z',sd,xp,hc,sd*AD,[[0.01,6],[11,6],[11,12],[0.01,12]],sus,6);});
   K.box(xp-20,xp+20,HB-6,HB,-AD-6,AD+6,blkM,2);
@@ -105,23 +108,24 @@ function build(K){
       flow.geometry.attributes.position.needsUpdate=true;flow.geometry.attributes.color.needsUpdate=true;return 0;}};
   const tilt={kind:'custom',name:'出風角度（吊架樞軸）',noView:true,labels:[['in','水平','0°'],['15','下吹','15°'],['30','下吹','30°']],a:0,
     update(dt){const goal=(+this.state||0)*Math.PI/180;this.a+=(goal-this.a)*Math.min(1,dt*2.2);pivot.rotation.z=this.a;
-      const s=Math.sin(this.a),c=Math.cos(this.a),low=Math.min(-(687*s+110*c),-(347*s+RR*c),-(RR*c));return Math.max(0,-(hc+low)+4);}};
+      const s=Math.sin(this.a),c=Math.cos(this.a),low=Math.min(-(687*KA*s+110*KR*c),-(347*KA*s+RR*KR*c),-(RR*KR*c));return Math.max(0,-(hc+low)+4);}};
   K.movers.push(run,tilt);K.service({none:true});
 
-  K.tag(X0+30,hc+150,0,[-1,0,0],'SA','出風口','噴集式');
-  K.tag(X0+L-10,hc+170,0,[1,0,0],'RA','吸風口','擴口式');
-  K.tag(xp+175,hc+110,R+62,[0,0,1],'CB','控制盒');
-  K.tag(xp,HB+90,0,[0,1,0],'HB','吊架','可調角度');
-  K.dim([X0,hc-RR,R+70],[X0+L,hc-RR,R+70],[0,0,60],String(L));
-  K.dim([X0+L,hc-RR,-RR],[X0+L,hc+RR,-RR],[60,0,0],'Ø305');
-  K.dim([xp-120,hc-RR,-AD-6],[xp-120,HB+70,-AD-6],[0,0,-60],String(Math.round(HB+70-(hc-RR))));
+  const sx=x=>xp+(x-xp)*KA,xa=sx(X0),xb=sx(X0+L),rr=RR*KR;
+  K.tag(xa+20,hc+130,0,[-1,0,0],'SA','出風口','噴集式');
+  K.tag(xb-10,hc+150,0,[1,0,0],'RA','吸風口','擴口式');
+  K.tag(xp+130,hc+100,(R+62)*KR,[0,0,1],'CB','控制盒');
+  K.tag(xp,HB+90,0,[0,1,0],'HB','安裝架','吊頂／壁掛');
+  K.dim([xa,hc-rr,rr+60],[xb,hc-rr,rr+60],[0,0,60],'920');
+  K.dim([xp-90,HB+70,-150],[xp-90,HB+70,150],[0,40,0],'300');
+  K.dim([xp-120,hc-rr,-AD-6],[xp-120,HB+70,-AD-6],[0,0,-60],'463');
 }
 
-(window.MEDOLE_MODELS=window.MEDOLE_MODELS||[]).push({
-  id:'MDF-1200DCM1',slug:'mdf-1200dcm1',cat:'vf',kind:'強力遠程渦流扇',finish:'black',material:'黑色有肋筒身',
-  center:{x:0,d:0},footprint:{L:1235,D:360,H:720},
-  note:'外觀以官網產品圖為主、實拍照片補細節；官網型錄 PDF 無法讀取，尺寸依照片比例估算（全長約 1235、筒身 Ø305、出風口 Ø215），待型錄尺寸校正。',
-  variants:{fixed:'噴集式出風口・擴口式吸風口'},
+[['MDF-1200DCM1','110 V／60 Hz／1φ'],['MDF-1200DCM2','220 V／60 Hz／1φ']].forEach(([id,pw])=>(window.MEDOLE_MODELS=window.MEDOLE_MODELS||[]).push({
+  id,slug:id.toLowerCase(),cat:'vf',kind:'強力遠程渦流扇',finish:'black',material:'黑色有肋筒身',
+  center:{x:18,d:0},footprint:{L:920,D:300,H:780},
+  note:'外觀以官網產品圖為主、實拍照片補細節；外型尺寸依型錄 920 × 300 × 463。DCM1／DCM2 差別在供電 110 V／220 V。',
+  variants:{fixed:'電源 '+pw},
   build(K){build(K);}
-});
+}));
 })();

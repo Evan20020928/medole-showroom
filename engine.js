@@ -710,10 +710,12 @@ function specRows(id,def){
     r('濾網保養','每 90 天自行檢查是否須更新','txt');
     return rows;}
   if(catOf(id)==='vf'){
-    r('外型尺寸（估）',s.size+' mm <small>(L × W × H，含吊架)</small>');
-    r('馬達',s.motor,'txt');r('誘導風量',s.induce,'txt');r('吹送方向',s.dir,'txt');
-    r('出風口',s.outlet,'txt');r('吸風口',s.intake,'txt');r('機身',s.body,'txt');
-    r('安裝方式','U 型吊架＋頂部安裝板，樞軸可調出風角度','txt');
+    r('電源',s.power,'txt');r('馬達',s.motor,'txt');r('風速段數',s.speeds+' 速');
+    r('風量',s.cmh+' CMH');r('消耗功率',s.w+' W');r('34／38／34／36（待確認欄位）',s.x4,'txt');
+    r('淨重',s.kg+' kg');r('毛重',s.gkg+' kg');r('外型尺寸 L×W×H',s.size.replace(/\*/g,' × ')+' mm');
+    r('適用環境',s.env,'txt');r('控制方式',s.control,'txt');r('安裝固定架',s.mount,'txt');
+    r('無線遙控',s.remote,'txt');r('RS485',s.rs485,'txt');r('啟停接點',s.drycon,'txt');r('運轉／故障輸出接點',s.output,'txt');
+    r('站號設定',s.station,'txt');r('無線遙控 A／B 碼',s.ab,'txt');r('溫濕度 SENSOR',s.sensor,'txt');r('溫／濕度控制',s.thctl,'txt');r('清淨功能',s.clean,'txt');
     return rows;}
   if(catOf(id)==='ap'){
     r('外型尺寸 L×W×H',s.size?s.size.replace(/\*/g,' × ')+' mm <small>(含法蘭・控制盒)</small>':'');
@@ -833,7 +835,7 @@ function renderHead(id){
   const erv=catOf(id)==='erv';
   const ap=catOf(id)==='ap';
   const vf=catOf(id)==='vf';
-  $('kpis').innerHTML=(vf?[['≈20','×','誘導風量'],['DC','','無刷馬達・可調速'],['0–30','°','出風角度']]:ap?[[s.cmh,'CMH','風量'],[s.w,'W','消耗功率'],[s.db,'dB(A)','噪音']]:erv?[[s.cmh,'CMH','風量'],[s.te||'','%','溫度效率'],[s.w?String(s.w):'','W','輸入功率']]:[[s.cap30,'L/日','除濕能力'],[s.cmh,'CMH','風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
+  $('kpis').innerHTML=(vf?[['1200','CMH','最大風量'],['7–120','W','消耗功率'],['12','速','DC 無刷調速']]:ap?[[s.cmh,'CMH','風量'],[s.w,'W','消耗功率'],[s.db,'dB(A)','噪音']]:erv?[[s.cmh,'CMH','風量'],[s.te||'','%','溫度效率'],[s.w?String(s.w):'','W','輸入功率']]:[[s.cap30,'L/日','除濕能力'],[s.cmh,'CMH','風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
     '<button type="button" class="kpi-ef" id="btnEf" aria-expanded="false" aria-controls="efPop"><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+' <i aria-hidden="true">ⓘ</i></span></button>':
     '<div><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+'</span></div>').join('');
   /* 能源因數算法: EF = 除濕能力(27°C/60%, L/日) ÷ 消耗功率(W) × 1000 ÷ 24 */
@@ -918,7 +920,7 @@ function renderPicker(){
     return '<li class="pk-group"><h3>'+esc(title)+'</h3><ul>'+items.map(id=>{const s=DATA.specs[id]||{},def=REG[id];
       const n=def?(def.variants&&!def.variants.fixed?variantKeys(def).length+' 種組合':'標配'):'建模中';
       return '<li><button type="button" class="pk" data-id="'+esc(id)+'"><span class="pk-sw '+esc(def?def.finish:'')+'" aria-hidden="true"></span><b>'+esc(id)+'</b>'+
-        '<span class="pk-meta">'+(catOf(id)==='erv'?esc(s.cmh)+' CMH・'+esc(s.inch)+'" 風管':catOf(id)==='vf'?'強力遠程渦流扇':catOf(id)==='ap'?esc(s.cmh)+' CMH・'+(REG[id]&&REG[id].finish==='sus'?'不鏽鋼':'鍍鋅米白'):esc(s.cap30||'—')+' L/日・'+esc(s.cmh||'—')+' CMH')+'</span><span class="pk-n">'+esc(n)+'</span><span class="pk-ck" aria-hidden="true"></span></button></li>';}).join('')+'</ul></li>';}).join('');
+        '<span class="pk-meta">'+(catOf(id)==='erv'?esc(s.cmh)+' CMH・'+esc(s.inch)+'" 風管':catOf(id)==='vf'?(REG[id]&&/DCM1/.test(id)?'110 V':'220 V')+'・1200 CMH':catOf(id)==='ap'?esc(s.cmh)+' CMH・'+(REG[id]&&REG[id].finish==='sus'?'不鏽鋼':'鍍鋅米白'):esc(s.cap30||'—')+' L/日・'+esc(s.cmh||'—')+' CMH')+'</span><span class="pk-n">'+esc(n)+'</span><span class="pk-ck" aria-hidden="true"></span></button></li>';}).join('')+'</ul></li>';}).join('');
   document.querySelectorAll('#pickerList .pk').forEach(b=>b.onclick=()=>{
     if(picking){const id=b.dataset.id;if(picking.has(id))picking.delete(id);else picking.add(id);syncPicking();return;}
     closePicker();select(b.dataset.id,null,true);});
