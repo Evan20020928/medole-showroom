@@ -5,13 +5,17 @@
    平面座標 mm：x = 軸向（出風口 −x → 吸風口 +x），d = 橫向（控制盒側 = +d），h = 高度。 */
 (function(){
 const DATA=window.MEDOLE_DATA=window.MEDOLE_DATA||{specs:{}};
-const SPEC={cat:'vf',size:'920*300*463',motor:'DC 直流無刷馬達',speeds:'12',cmh:'330～1200',w:'7～120',x4:'34／38／34／36',kg:'13.4',gkg:'14.5',
+const SPEC={cat:'vf',size:'920*300*463',motor:'DC 直流無刷馬達',speeds:'12',cmh:'330～1200',w:'7～120',db:'34／38／34／36',kg:'13.4',gkg:'14.5',
   env:'5 ℃～40 ℃',control:'微電腦控制',mount:'吊頂／壁掛兩用',remote:'✓',rs485:'✓',drycon:'✓',output:'可選擇運轉或故障輸出',station:'1～8',ab:'✓',sensor:'●',thctl:'溫度 ±2 ℃、濕度 +3%～5% 自動控制',clean:'●'};
 DATA.specs['MDF-1200DCM1']=Object.assign({},SPEC,{power:'110 V／60 Hz／1φ'});
 DATA.specs['MDF-1200DCM2']=Object.assign({},SPEC,{power:'220 V／60 Hz／1φ'});
+const AC={size:'745*300*463',motor:'AC 交流馬達',speeds:'3',kg:'12',gkg:'13'};
+DATA.specs['MDF-600AC1']=Object.assign({},SPEC,AC,{power:'110 V／60 Hz／1φ',cmh:'400／560／660',w:'39／54／68',db:'42／48／42／43'});
+DATA.specs['MDF-600AC2']=Object.assign({},SPEC,AC,{power:'220 V／60 Hz／1φ',cmh:'510／610／740',w:'53／66／83',db:'45／58／45／49'});
+DATA.specs['MDF-1200AC2']=Object.assign({},SPEC,AC,{power:'220 V／60 Hz／1φ',cmh:'800／1000／1080',w:'115／120／124',db:'52／65／53／57'});
 
 let TH=null;
-function build(K){
+function build(K,LEN){LEN=LEN||920;
   TH=window.THREE;const m=K.mat;
   const C=c=>new TH.Color(c).convertSRGBToLinear();
   const blk=new TH.MeshStandardMaterial({color:C(0x15161a),metalness:.15,roughness:.26,envMapIntensity:1.3});      // 亮面黑塑膠筒身
@@ -22,7 +26,7 @@ function build(K){
   const white=new TH.MeshStandardMaterial({color:C(0xeeeeea),roughness:.45,side:TH.DoubleSide});
   const dark=new TH.MeshStandardMaterial({color:C(0x0b0b0c),roughness:.95,side:TH.DoubleSide});
 
-  const KA=920/1235,KR=130/152.5;   /* 型錄 920 × 300 × 463：機身依原比例建模後，沿軸向 ×KA、徑向 ×KR 縮放（筒身 Ø260） */
+  const KA=LEN/1235,KR=130/152.5;   /* 型錄 920 × 300 × 463：機身依原比例建模後，沿軸向 ×KA、徑向 ×KR 縮放（筒身 Ø260） */
   const L=1235,X0=-L/2,hc=420,R=152.5,RR=158;
   const xN1=X0+110,xC1=X0+336,xF0=X0+344,xF1=X0+604,xM0=X0+612,xM1=X0+762,xB0=X0+770,xS=X0+1020,xB1=X0+1200,xp=(xM0+xM1)/2;
 
@@ -116,16 +120,16 @@ function build(K){
   K.tag(xb-10,hc+150,0,[1,0,0],'RA','吸風口','擴口式');
   K.tag(xp+130,hc+100,(R+62)*KR,[0,0,1],'CB','控制盒');
   K.tag(xp,HB+90,0,[0,1,0],'HB','安裝架','吊頂／壁掛');
-  K.dim([xa,hc-rr,rr+60],[xb,hc-rr,rr+60],[0,0,60],'920');
+  K.dim([xa,hc-rr,rr+60],[xb,hc-rr,rr+60],[0,0,60],String(LEN));
   K.dim([xp-90,HB+70,-150],[xp-90,HB+70,150],[0,40,0],'300');
   K.dim([xp-120,hc-rr,-AD-6],[xp-120,HB+70,-AD-6],[0,0,-60],'463');
 }
 
-[['MDF-1200DCM1','110 V／60 Hz／1φ'],['MDF-1200DCM2','220 V／60 Hz／1φ']].forEach(([id,pw])=>(window.MEDOLE_MODELS=window.MEDOLE_MODELS||[]).push({
+[['MDF-600AC1','110 V／60 Hz／1φ',745],['MDF-600AC2','220 V／60 Hz／1φ',745],['MDF-1200AC2','220 V／60 Hz／1φ',745],['MDF-1200DCM1','110 V／60 Hz／1φ',920],['MDF-1200DCM2','220 V／60 Hz／1φ',920]].forEach(([id,pw,len])=>(window.MEDOLE_MODELS=window.MEDOLE_MODELS||[]).push({
   id,slug:id.toLowerCase(),cat:'vf',kind:'強力遠程渦流扇',finish:'black',material:'黑色有肋筒身',
-  center:{x:18,d:0},footprint:{L:920,D:300,H:780},
-  note:'外觀以官網產品圖為主、實拍照片補細節；外型尺寸依型錄 920 × 300 × 463。DCM1／DCM2 差別在供電 110 V／220 V。',
+  center:{x:Math.round(18*len/920),d:0},footprint:{L:len,D:300,H:780},
+  note:'外觀以官網產品圖為主、實拍照片補細節；外型尺寸依型錄（AC 款 745 × 300 × 463、DC 款 920 × 300 × 463）。',
   variants:{fixed:'電源 '+pw},
-  build(K){build(K);}
+  build(K){build(K,len);}
 }));
 })();
