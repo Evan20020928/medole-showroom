@@ -764,7 +764,7 @@ function renderSheet(id,def,v){
   const rows=specRows(id,def);
   $('specTable').innerHTML=rows.map(([k,v,c])=>'<dt>'+esc(k)+'</dt><dd'+(c?' class="'+c+'"':'')+'>'+v+'</dd>').join('');
   {const erv=catOf(id)!=='dh',ol=$('optList');ol.innerHTML=erv?'':(DATA.options||[]).map(o=>'<li>'+esc(o)+'</li>').join('');if(ol.parentElement)ol.parentElement.hidden=erv;}
-  $('note').textContent=(def&&def.note)||'此型號 3D 模型建置中，規格可先參考。';
+  $('note').textContent='';$('note').hidden=true;   /* 備註不顯示（所有設備） */
   // variant picker
   const box=$('variantBox');
   const chips=(list,cur,kind)=>list.map(o=>'<button type="button" class="chip" data-kind="'+kind+'" data-id="'+o.id+'" aria-pressed="'+(o.id===cur?'true':'false')+'"><b>'+esc(o.name)+'</b><span>'+esc(o.spec)+'</span></button>').join('');
