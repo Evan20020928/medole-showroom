@@ -12,7 +12,7 @@ const CFG=window.SHOWROOM||{mode:'single',models:[]};
 const DATA=window.MEDOLE_DATA||{specs:{},common:{},options:[]};
 const REG={};(window.MEDOLE_MODELS||[]).forEach(m=>REG[m.id]=m);
 /* product categories (header switch). Models without .cat are dehumidifiers. Add 空氣清淨機 here later. */
-const CATS=[{id:'dh',name:'吊隱式除濕機'},{id:'erv',name:'全熱交換器'},{id:'ap',name:'空氣清淨機'}];
+const CATS=[{id:'dh',name:'吊隱式除濕機'},{id:'erv',name:'全熱交換器'},{id:'ap',name:'空氣清淨機'},{id:'vf',name:'渦流扇'}];
 const catOf=id=>(REG[id]&&REG[id].cat)||'dh';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -500,6 +500,7 @@ function buildService(g,K,def){
   g.children.forEach(c=>{if(c!==dimGroup&&c!==springGroup)bb.expandByObject(c);});if(bb.isEmpty())return null;
   const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,hx=(bb.max.x-bb.min.x)/2,hz=(bb.max.z-bb.min.z)/2;
   let o;
+  if(K.svc&&K.svc.none)return null;
   if(K.svc&&K.svc.fit){   /* 整機可直上直下：開口涵蓋整機外框（含風管接頭、吊耳），並在電器盒／維修門側（+d）多留 front 維修空間；尺寸進位到 100 */
     const up=v=>Math.ceil(v/100)*100,pad=K.svc.pad||20,fr=K.svc.front||150;
     const sx=up(2*hx+2*pad),sz=up(2*hz+pad+fr),z0=bb.min.z-pad;
@@ -591,10 +592,12 @@ function planFold(f,obs){
 }
 const PULLHINT={dh:'按「側拉」會把濾網從側邊抽出，並轉到回風側方便觀看；三折式濾網會邊抽邊折（30°、45°）。接回風箱時，濾網從回風箱側面的抽取孔抽出。',
   erv:'先按維修門「拆下」：螺絲轉開退出、門板退出漸隱；再分別抽出全熱交換芯體與 PM2.5 濾網。',
+  vf:'按「運轉」：扇葉轉動、出風口噴出螺旋擴散的渦旋氣流；「出風角度」可把機身沿吊架樞軸下吹 15°／30°。',
   ap:'先按維修門「卸下」：兩顆黑色旋鈕轉開，握不鏽鋼把手把整片門取下；五道濾網可各自抽出，或按「同時抽出」一起抽出（各片快慢不同、錯開起步）；由回風側起：不鏽鋼 → 中效 → 甲醛 → 活性碳 → PM2.5。'};
 /* 「同時抽出」群組：按鈕狀態由成員決定 */
 const pullState=mv=>mv.kind==='all'?(mv.members.every(o=>o.state==='side')?'side':mv.members.every(o=>!o.state)?'in':''):(mv.state||'in');
-function renderPull(){{const ph=document.querySelector('.pullhint');if(ph&&current.id)ph.textContent=PULLHINT[catOf(current.id)]||PULLHINT.dh;}
+function renderPull(){{const h3=document.querySelector('#pullBox h3');if(h3&&h3.firstChild&&current.id)h3.firstChild.nodeValue=catOf(current.id)==='vf'?'運轉展示 ':'濾網抽取 ';}
+  {const ph=document.querySelector('.pullhint');if(ph&&current.id)ph.textContent=PULLHINT[catOf(current.id)]||PULLHINT.dh;}
   const box=$('pullBox');if(!box)return;box.hidden=!movers.length;if(!movers.length)return;
   $('pullRows').innerHTML=movers.map((mv,i)=>'<div class="portlbl">'+esc(mv.name)+'</div>'+(mv.labels||[['in','收回','原位'],['side','側拉',mv.fold?'抽出 2/3・折疊':'50%']]).map(([id,n,sp])=>
     '<button type="button" class="chip" data-i="'+i+'" data-id="'+id+'" aria-pressed="'+(pullState(mv)===id?'true':'false')+'"><b>'+n+'</b><span>'+sp+'</span></button>').join('')).join('');
@@ -609,7 +612,7 @@ function renderPull(){{const ph=document.querySelector('.pullhint');if(ph&&curre
     if(id!=='in'&&mv.door)mv.door.state='side';                                            // pulling a part out opens its access door first
     if(id==='in'&&mv.kind==='door')movers.forEach(o=>{if(o.door===mv){o.state=null;o.anim=null;}});      // closing the door puts the parts back first
     renderPull();
-    if(id!=='in'){   // stop the turntable and turn the relevant side toward the viewer (default: back / return side, a little to the pull side)
+    if(id!=='in'&&!mv.noView){   // stop the turntable and turn the relevant side toward the viewer (default: back / return side, a little to the pull side)
       setPlaying(false);state.angleGoal=orbit.th+(mv.view!=null?mv.view:PI+0.55);}});
 }
 
@@ -705,6 +708,12 @@ function specRows(id,def){
     r('機體材質',(def&&def.material)||'鍍鋅鋼板','txt');
     r('建議維修孔','450 × 450 mm（維修門側，距機體約 150）','txt');
     r('濾網保養','每 90 天自行檢查是否須更新','txt');
+    return rows;}
+  if(catOf(id)==='vf'){
+    r('外型尺寸（估）',s.size+' mm <small>(L × W × H，含吊架)</small>');
+    r('馬達',s.motor,'txt');r('誘導風量',s.induce,'txt');r('吹送方向',s.dir,'txt');
+    r('出風口',s.outlet,'txt');r('吸風口',s.intake,'txt');r('機身',s.body,'txt');
+    r('安裝方式','U 型吊架＋頂部安裝板，樞軸可調出風角度','txt');
     return rows;}
   if(catOf(id)==='ap'){
     r('外型尺寸 L×W×H',s.size?s.size.replace(/\*/g,' × ')+' mm <small>(含法蘭・控制盒)</small>':'');
@@ -815,14 +824,16 @@ function selectText(){const r=document.createRange();r.selectNodeContents($('sha
 
 /* ---------- head ---------- */
 function renderHead(id){
+  {const b=$('btnSvc'),no=catOf(id)==='vf';if(b){b.hidden=no;if(no&&state.svc){state.svc=false;b.setAttribute('aria-pressed','false');}}}
   const s=DATA.specs[id]||{},def=REG[id];
-  const m=id.match(/^(MD-)(A?)(\d+)(.*)$/)||id.match(/^(MH-)()(D\d+)(.*)$/)||id.match(/^(MDH-)(S?)(\d+)(.*)$/);
+  const m=id.match(/^(MD-)(A?)(\d+)(.*)$/)||id.match(/^(MH-)()(D\d+)(.*)$/)||id.match(/^(MDH-)(S?)(\d+)(.*)$/)||id.match(/^(MDF-)()(\d+)(.*)$/);
   $('modelName').innerHTML=m?esc(m[1]+m[2])+'<span>'+esc(m[3])+'</span>'+esc(m[4]):esc(id);
   $('modelName').classList.toggle('long',id.length>10);
   $('eyebrow').textContent='米多力・'+((def&&def.kind)||'吊隱式風管除濕機');
   const erv=catOf(id)==='erv';
   const ap=catOf(id)==='ap';
-  $('kpis').innerHTML=(ap?[[s.cmh,'CMH','風量'],[s.w,'W','消耗功率'],[s.db,'dB(A)','噪音']]:erv?[[s.cmh,'CMH','風量'],[s.te||'','%','溫度效率'],[s.w?String(s.w):'','W','輸入功率']]:[[s.cap30,'L/日','除濕能力'],[s.cmh,'CMH','風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
+  const vf=catOf(id)==='vf';
+  $('kpis').innerHTML=(vf?[['≈20','×','誘導風量'],['DC','','無刷馬達・可調速'],['0–30','°','出風角度']]:ap?[[s.cmh,'CMH','風量'],[s.w,'W','消耗功率'],[s.db,'dB(A)','噪音']]:erv?[[s.cmh,'CMH','風量'],[s.te||'','%','溫度效率'],[s.w?String(s.w):'','W','輸入功率']]:[[s.cap30,'L/日','除濕能力'],[s.cmh,'CMH','風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
     '<button type="button" class="kpi-ef" id="btnEf" aria-expanded="false" aria-controls="efPop"><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+' <i aria-hidden="true">ⓘ</i></span></button>':
     '<div><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+'</span></div>').join('');
   /* 能源因數算法: EF = 除濕能力(27°C/60%, L/日) ÷ 消耗功率(W) × 1000 ÷ 24 */
@@ -889,8 +900,8 @@ function openPicker(){const pk=$('picker');pk.hidden=false;
 function closePicker(){const pk=$('picker');if(pk.hidden)return;pk.hidden=true;$('modelBtn').focus();}
 const capOf=id=>+(DATA.specs[id]||{}).cap30;
 const SIZE=[['小型 30–70 L/日','小型 30–70 L',id=>capOf(id)<=70],['中型 100–140 L/日','中型 100–140 L',id=>capOf(id)>70&&capOf(id)<=140],['大型 210–300 L/日','大型 210–300 L',id=>capOf(id)>140]];
-const GROUPS=SIZE.map(g=>[g[0],id=>catOf(id)==='dh'&&g[2](id)]).concat([['全熱交換器 DC-PM2.5 過濾系列',id=>catOf(id)==='erv'],['空氣清淨機・吊隱式風管清淨機',id=>catOf(id)==='ap']]);
-const PRESETS=SIZE.map(g=>[g[1],g[2]]).concat([['全熱交換器',id=>catOf(id)==='erv'],['空氣清淨機',id=>catOf(id)==='ap'],['全選',()=>true],['清除',()=>false]]);
+const GROUPS=SIZE.map(g=>[g[0],id=>catOf(id)==='dh'&&g[2](id)]).concat([['全熱交換器 DC-PM2.5 過濾系列',id=>catOf(id)==='erv'],['空氣清淨機・吊隱式風管清淨機',id=>catOf(id)==='ap'],['強力遠程渦流扇',id=>catOf(id)==='vf']]);
+const PRESETS=SIZE.map(g=>[g[1],g[2]]).concat([['全熱交換器',id=>catOf(id)==='erv'],['空氣清淨機',id=>catOf(id)==='ap'],['渦流扇',id=>catOf(id)==='vf'],['全選',()=>true],['清除',()=>false]]);
 let curCat='dh';const lastOfCat={};
 function renderCats(){const el=$('catSeg');if(!el||!MULTI)return;const pool=POOL(),avail=CATS.filter(c=>pool.some(id=>catOf(id)===c.id));
   el.hidden=avail.length<2||SOLO;
@@ -907,7 +918,7 @@ function renderPicker(){
     return '<li class="pk-group"><h3>'+esc(title)+'</h3><ul>'+items.map(id=>{const s=DATA.specs[id]||{},def=REG[id];
       const n=def?(def.variants&&!def.variants.fixed?variantKeys(def).length+' 種組合':'標配'):'建模中';
       return '<li><button type="button" class="pk" data-id="'+esc(id)+'"><span class="pk-sw '+esc(def?def.finish:'')+'" aria-hidden="true"></span><b>'+esc(id)+'</b>'+
-        '<span class="pk-meta">'+(catOf(id)==='erv'?esc(s.cmh)+' CMH・'+esc(s.inch)+'" 風管':catOf(id)==='ap'?esc(s.cmh)+' CMH・'+(REG[id]&&REG[id].finish==='sus'?'不鏽鋼':'鍍鋅米白'):esc(s.cap30||'—')+' L/日・'+esc(s.cmh||'—')+' CMH')+'</span><span class="pk-n">'+esc(n)+'</span><span class="pk-ck" aria-hidden="true"></span></button></li>';}).join('')+'</ul></li>';}).join('');
+        '<span class="pk-meta">'+(catOf(id)==='erv'?esc(s.cmh)+' CMH・'+esc(s.inch)+'" 風管':catOf(id)==='vf'?'強力遠程渦流扇':catOf(id)==='ap'?esc(s.cmh)+' CMH・'+(REG[id]&&REG[id].finish==='sus'?'不鏽鋼':'鍍鋅米白'):esc(s.cap30||'—')+' L/日・'+esc(s.cmh||'—')+' CMH')+'</span><span class="pk-n">'+esc(n)+'</span><span class="pk-ck" aria-hidden="true"></span></button></li>';}).join('')+'</ul></li>';}).join('');
   document.querySelectorAll('#pickerList .pk').forEach(b=>b.onclick=()=>{
     if(picking){const id=b.dataset.id;if(picking.has(id))picking.delete(id);else picking.add(id);syncPicking();return;}
     closePicker();select(b.dataset.id,null,true);});
@@ -1053,6 +1064,7 @@ function frame(now){
           mv.g.position.z=a.from+(a.to-a.from)*e;if(p>=1)mv.anim=null;return;}
         if(mv.anim)return;
         mv.g.position.z+=(goal-mv.g.position.z)*Math.min(1,dt*3);return;}
+      if(mv.kind==='custom'){need=Math.max(need,mv.update(dt)||0);return;}
       if(mv.kind==='all')return;
       const gx=mv.state==='side'?-mv.side:0,gy=mv.state==='down'?-mv.down:0;mv.g.position.x+=(gx-mv.g.position.x)*k;mv.g.position.y+=(gy-mv.g.position.y)*k;
       if(mv.state==='down')need=Math.max(need,mv.down-mv.hMin+20);});
