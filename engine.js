@@ -92,7 +92,7 @@ function spangleTex(){if(SPANGLE)return SPANGLE;const N=40,S=512,cs=S/N,seeds=[]
 const mat={
   body:new T.MeshStandardMaterial(),body2:new T.MeshStandardMaterial(),
   seam:new T.MeshStandardMaterial({color:0x0b0c0d,roughness:1}),
-  ctrl:new T.MeshStandardMaterial({color:lin(new T.Color(0x1c1d20)),metalness:.15,roughness:.5}),   // 黑色電控箱
+  ctrl:new T.MeshStandardMaterial({color:lin(new T.Color(0x1c1d20)),metalness:.15,roughness:.5}),   // 黑色電器盒
   label:new T.MeshStandardMaterial({color:lin(new T.Color(0xeeeeea)),roughness:.6}),
   lid:new T.MeshStandardMaterial({color:lin(new T.Color(0x5e6266)),metalness:.1,roughness:.85,envMapIntensity:.6}),   // 保溫段頂板（霧面深灰）
   plastic:new T.MeshStandardMaterial({color:lin(new T.Color(0x121213)),metalness:0,roughness:.3,side:T.DoubleSide}),
@@ -386,17 +386,17 @@ function makeKit(group,center){
     decal(x,h,d,w,hh,dir,tex){const p=new T.Mesh(new T.PlaneGeometry(w,hh),new T.MeshStandardMaterial({map:tex,roughness:.5,transparent:true,alphaTest:.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));p.renderOrder=2;
       let px=x,pd=d;if(dir==='x-'){p.rotation.y=-PI/2;px-=0.8;}else if(dir==='x+'){p.rotation.y=PI/2;px+=0.8;}else if(dir==='z-'){p.rotation.y=PI;pd-=0.8;}else pd+=0.8;
       p.position.set(CX(px),h,CZ(pd));return add(p);},
-    /* 黃色高壓警示貼紙（全熱交換器電控箱，實品照片）: yellow square, black border, warning triangle with lightning */
+    /* 黃色高壓警示貼紙（全熱交換器電器盒，實品照片）: yellow square, black border, warning triangle with lightning */
     hvSticker(x,h,d,w,hh,dir){const tex=canvasTex(256,256,(g,W)=>{g.fillStyle='#f3c400';g.fillRect(0,0,W,W);g.lineWidth=10;g.strokeStyle='#111';g.strokeRect(9,9,W-18,W-18);
         g.beginPath();g.moveTo(W/2,46);g.lineTo(W-48,206);g.lineTo(48,206);g.closePath();g.lineJoin='round';g.lineWidth=12;g.stroke();
         g.beginPath();g.moveTo(W/2+12,88);g.lineTo(W/2-22,148);g.lineTo(W/2+2,148);g.lineTo(W/2-14,192);g.lineTo(W/2+26,130);g.lineTo(W/2+2,130);g.lineTo(W/2+20,88);g.closePath();g.fillStyle='#111';g.fill();});
       return K.decal(x,h,d,w,hh,dir,tex);},
-    /* 三角形高壓警示貼紙（電控箱上蓋，實品照片） */
+    /* 三角形高壓警示貼紙（電器盒上蓋，實品照片） */
     hvTri(x,h,d,w,dir){const tex=canvasTex(256,224,(g,W,H)=>{g.clearRect(0,0,W,H);g.beginPath();g.moveTo(W/2,8);g.lineTo(W-8,H-8);g.lineTo(8,H-8);g.closePath();g.fillStyle='#f3c400';g.fill();
         g.lineJoin='round';g.lineWidth=12;g.strokeStyle='#111';g.beginPath();g.moveTo(W/2,30);g.lineTo(W-30,H-22);g.lineTo(30,H-22);g.closePath();g.stroke();
         g.beginPath();g.moveTo(W/2+14,70);g.lineTo(W/2-24,136);g.lineTo(W/2+2,136);g.lineTo(W/2-16,186);g.lineTo(W/2+28,116);g.lineTo(W/2+2,116);g.lineTo(W/2+22,70);g.closePath();g.fillStyle='#111';g.fill();});
       return K.decal(x,h,d,w,w*224/256,dir,tex);},
-    /* 白色接線圖標籤（電控箱下半，實品照片） */
+    /* 白色接線圖標籤（電器盒下半，實品照片） */
     wireLabel(x,h,d,w,hh,dir){const tex=canvasTex(256,256*hh/w,(g,W,H)=>{g.fillStyle='#f2f2ef';g.fillRect(0,0,W,H);g.strokeStyle='#333';g.lineWidth=2;g.strokeRect(6,6,W-12,H-12);
         g.fillStyle='#222';g.font='700 22px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText('接線示意圖',W/2,34);
         g.lineWidth=3;g.strokeRect(W*0.32,H*0.3,W*0.36,H*0.42);for(let i=0;i<5;i++){const y=H*0.36+i*H*0.07;g.beginPath();g.moveTo(W*0.12,y);g.lineTo(W*0.32,y);g.moveTo(W*0.68,y);g.lineTo(W*0.88,y);g.stroke();}

@@ -1,7 +1,7 @@
 /* 米多力 全熱交換器 DC-PM2.5 過濾系列 MH-D2 ~ D13 DCPMTHZ
-   尺寸依型錄「尺寸」表（L, L1, W, W1, W2, H, H1, C, G, N）；接頭喇叭口、吊架、電控箱位置比照先前交付的 Rhino 模型（model.py）。
-   平面座標 mm：x = 長度 L（風管接頭軸向），d = 寬度 W（電控箱側 = +d，朝前），h = 高度；本體底面中心為原點。
-   外觀依實品照片：鍍鋅鋼板銀灰機體、黑色圓形接頭與方形法蘭底板、黑色電控箱＋黃色高壓警示貼紙、綠色 MEDOLE 標誌。 */
+   尺寸依型錄「尺寸」表（L, L1, W, W1, W2, H, H1, C, G, N）；接頭喇叭口、吊架、電器盒位置比照先前交付的 Rhino 模型（model.py）。
+   平面座標 mm：x = 長度 L（風管接頭軸向），d = 寬度 W（電器盒側 = +d，朝前），h = 高度；本體底面中心為原點。
+   外觀依實品照片：鍍鋅鋼板銀灰機體、黑色圓形接頭與方形法蘭底板、黑色電器盒＋黃色高壓警示貼紙、綠色 MEDOLE 標誌。 */
 (function(){
 const SP={
   'MH-D2DCPMTHZ': {L:736, L1:795, W:580, W1:510, W2:290,H:264,H1:20, C:100,G:20.5,N:144,Q:200},
@@ -79,7 +79,7 @@ function build(K,id){
   else{[1,-1].forEach(sx=>[1,-1].forEach(sd=>{const face=sd*W/2,hx=sx*L1/2,hd=sd*W1/2,tip=sd*(W1/2+G),a=Math.min(face,tip),b=Math.max(face,tip);
       ear(hx-B_BRK/2,hx+B_BRK/2,a,b,hx,hd,hx-B_BRK/2,hx+B_BRK/2,Math.min(face,face+sd*T_BRK),Math.max(face,face+sd*T_BRK),sd>0?'+d':'-d');}));}
 
-  /* ---------- 電控箱: black ribbed plastic housing on a galvanised mounting plate (product photo) ---------- */
+  /* ---------- 電器盒: black ribbed plastic housing on a galvanised mounting plate (product photo) ---------- */
   const cb=small?{x0:x0+537,x1:x0+716,dd:73}:{x0:x1-57-172,x1:x1-57,dd:71};
   const ch0=0.05*H,ch1=0.95*H,cw=cb.x1-cb.x0,chh=ch1-ch0,fz=dF+cb.dd;
   K.box(cb.x0-12,cb.x1+12,ch0+10,ch1-4,dF,dF+2,m.body2);                          // mounting plate
@@ -92,7 +92,7 @@ function build(K,id){
   K.hvTri((cb.x0+cb.x1)/2,ch1-0.3*chh,fz+0.2,cw*0.5,'z+');
   K.box(cb.x0+0.2*cw,cb.x1-0.2*cw,ch0+0.11*chh,ch0+0.43*chh,fz,fz+0.6,m.label);   // 白色標籤區（內容先留白）
   {const lw=0.6*cw-8,lh=Math.min(lw/4.4,0.32*chh-8);K.nameplate((cb.x0+cb.x1)/2,ch0+0.27*chh,fz+1.2,lh*4.4,lh,'z+',id,'全熱交換器 '+s.Q+' CMH');}   // 型號牌
-  K.tag((cb.x0+cb.x1)/2,ch1+26,fz,[0,0,1],'CB','電控箱');
+  K.tag((cb.x0+cb.x1)/2,ch1+26,fz,[0,0,1],'CB','電器盒');
 
   /* ---------- 維修門 (MEDOLE panel): opens to service the PM2.5 filters and the heat-exchange core ---------- */
   const ax0=xs+16,ax1=small?x0+524:cb.x0-40,ah0=14,ah1=H-14,acx=(ax0+ax1)/2;
@@ -101,7 +101,7 @@ function build(K,id){
     [ax0-14,ax1].forEach(x=>K.box(x,x+14,8,H-8,dF+0.3,dF+6,m.body2,2));   // 兩側突起折邊：與門板同一片，拆門時一起退出
     {const lw=Math.min(190,(ax1-ax0)*0.5),lh=lw*71/351,lx=ax0+(ax1-ax0)*0.3,ly=ah1-34;   // 白底標牌＋LOGO（實品照片）
      K.box(lx-lw/2-10,lx+lw/2+10,ly-lh/2-8,ly+lh/2+8,dF+3,dF+3.8,m.label);K.logo(lx,ly,dF+3.9,lw,'z+');}
-    /* 型號牌移到電控箱白色標籤區（使用者指示） */});
+    /* 型號牌移到電器盒白色標籤區（使用者指示） */});
   /* 維修門以螺絲固定（實品）：四角 4 顆十字頭螺絲，拆卸時先轉開退出，門板再往外退出並漸隱 */
   const screws=[];[ax0-7,ax1+7].forEach(x=>[18,H-18].forEach(h=>{/* 4 顆，鎖在門兩側突起的門框上 */const sg=new TH.Group();sg.position.set(K.cx(x),h,K.cz(dF+6));
       /* pan-head Phillips screw: low rounded head, cross RECESSED into the head (dark cross set into a flat top, with a shaded bevel) */
@@ -128,7 +128,8 @@ function build(K,id){
   movers.push(doorMv,
     {kind:'slideD',name:'全熱交換芯體',g:core,dist:Dc*0.55,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 55%']]},
     {kind:'slideD',name:'PM2.5 濾網（2 片）',g:filters,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]});
-  K.service({x:0,d:dF+150+225,w:450,dd:450,title:'建議維修孔 450 × 450 mm'});   /* 官網型錄尺寸圖：450 × 450 開在維修門（電控箱）側，內緣距機體約 150、外緣 600；沿長向置中 */
+  {const mid=['MH-D2DCPMTHZ','MH-D3DCPMTHZ'].includes(id)?0:((cb.x0+cb.x1)/2+acx)/2;   /* 400–1300 CMH：沿長向偏到電器盒與濾網抽取（維修門）中間 */
+   K.service({x:mid,d:dF+150+225,w:450,dd:450,title:'建議維修孔 450 × 450 mm'});}   /* 官網型錄尺寸圖：450 × 450 開在維修門（電器盒）側，內緣距機體約 150、外緣 600；沿長向置中 */
   /* 濾網／芯體抽取互動暫時關閉：待確認實際濾網位置與配置後再開（改成 true 即恢復） */
   if(ERV_PULL)movers.forEach(mv=>K.movers.push(mv));
 
@@ -144,7 +145,7 @@ Object.keys(SP).forEach(id=>{const s=SP[id];
   (window.MEDOLE_MODELS=window.MEDOLE_MODELS||[]).push({
     id, slug:id.toLowerCase(), cat:'erv', kind:'全熱交換器・DC-PM2.5 過濾系列', finish:'galv', material:'鍍鋅鋼板',
     center:{x:0,d:0}, footprint:{L:s.L+2*s.C, D:Math.max(s.W1+2*s.G,s.W+2*75), H:s.H},
-    note:'依型錄三視圖尺寸表建模（L、L1、W、W1、W2、H、H1、C、G、N 照表）；接頭喇叭口、吊架、電控箱與維修蓋位置比照原 Rhino 模型，未標註部位依圖面比例。'+(id==='MH-D2DCPMTHZ'?'':'安裝時須預留 450×450 維修孔。'),
+    note:'依型錄三視圖尺寸表建模（L、L1、W、W1、W2、H、H1、C、G、N 照表）；接頭喇叭口、吊架、電器盒與維修蓋位置比照原 Rhino 模型，未標註部位依圖面比例。'+(id==='MH-D2DCPMTHZ'?'':'安裝時須預留 450×450 維修孔。'),
     variants:{fixed:'四向風管 Φ'+s.N+'（RA 回風／SA 送風／EA 排風／OA 新風）'},
     build(K){build(K,id);}
   });});
