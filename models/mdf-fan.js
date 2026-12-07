@@ -44,6 +44,8 @@ function build(K,LEN){LEN=LEN||920;
 
   /* ---------- 機身（可隨吊架樞軸傾斜） ---------- */
   let blades=null,flow=null;
+  /* 機身整體沿軸向 ×KA、徑向 ×KR 縮放；控制盒、樞軸螺栓等零件改用等比例 ×KR（抵銷軸向差異），避免 LOGO、螺栓頭被拉扁 */
+  const uni=(x,fn)=>{const g=K.group(fn),f=KR/KA,cx=K.cx(x);g.scale.set(f,1,1);g.position.x=cx-f*cx;return g;};
   const body=K.group(()=>{
     /* 出風口：細管（前緣加厚唇）＋內部深色 */
     K.lathe('x',1,X0,hc,0,[[99,70],[99,0],[110,0],[110,12],[107.5,14],[107.5,xN1-X0]],blk,72);
@@ -55,8 +57,8 @@ function build(K,LEN){LEN=LEN||920;
     K.lathe('x',1,xM0,hc,0,[[143,0],[143,xM1-xM0]],silver,72);             // 香檳銀馬達段
     [xM0+14,xM1-14].forEach(x=>[0.6,2.5,3.7,5.6].forEach(t=>{const s=new TH.Mesh(new TH.CylinderGeometry(2.6,2.6,1.6,10),blkM);s.rotation.x=t;at(s,x,143.6*Math.cos(t),143.6*Math.sin(t));}));
     [1,-1].forEach(sd=>{K.box(xM0+6,xM1-6,hc-1,hc+1,sd*143.2-0.8,sd*143.2+0.8,dimple);   // 上下殼接縫
-      K.box(xp-42,xp+42,hc-34,hc+34,sd>0?140:-155,sd>0?155:-140,blkM,4);                  // 樞軸座板
-      K.lathe('z',sd,xp,hc,0,[[0.01,155],[15,155],[15,158],[9.5,158],[9.5,165.5],[0.01,165.5]],sus,6);});   // 墊圈＋六角螺栓頭
+      uni(xp,()=>{K.box(xp-42,xp+42,hc-34,hc+34,sd>0?140:-155,sd>0?155:-140,blkM,4);                  // 樞軸座板（等比例）
+      K.lathe('z',sd,xp,hc,0,[[0.01,155],[15,155],[15,158],[9.5,158],[9.5,165.5],[0.01,165.5]],sus,6);});});   // 墊圈＋六角螺栓頭（等比例）
     ring(xM1,8,10);
     fluted(xB0,xS,R,R,36,2.6,blk);dimples(xB0+40,R,10,0.5);dimples(xS-34,R,10,0);
     K.lathe('x',1,xS,hc,0,[[R-3,0],[R+1,0],[R+1,4],[R-3,4]],dimple,72);    // 筒身接縫
@@ -80,14 +82,14 @@ function build(K,LEN){LEN=LEN||920;
      flow=new TH.Points(g,new TH.PointsMaterial({size:0.05,map:new TH.CanvasTexture(dot),vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:TH.NormalBlending}));flow.position.set(K.cx(X0),hc,K.cz(0));flow.visible=false;flow.frustumCulled=false;
      flow.userData.seed=Array.from({length:N},(_,i)=>[i/N,Math.random()*Math.PI*2,0.6+Math.random()*0.5]);K.addMesh(flow);}
     /* 控制盒（後筒 +d 側） */
-    const b0=xp+95,b1=xp+255,bh0=hc-62,bh1=hc+78,bd=R+60;
+    const b0=xp+95,b1=xp+255,bh0=hc-62,bh1=hc+78,bd=R+60;uni((b0+b1)/2,()=>{   /* 控制盒整組等比例（不受機身軸向縮放影響，LOGO 不變形） */
     K.box(b0,b1,bh0,bh1,118,bd,blkM,3);
     {const t=new TH.CanvasTexture(document.createElement('canvas'));const cv=t.image;cv.width=702;cv.height=142;t.encoding=TH.sRGBEncoding;
      const im=new Image();im.onload=()=>{const g=cv.getContext('2d');g.drawImage(im,0,0,702,142);g.globalCompositeOperation='source-in';g.fillStyle='#ffffff';g.fillRect(0,0,702,142);t.needsUpdate=true;};im.src='icons/medole-logo.png';
      K.decal((b0+b1)/2+6,hc+30,bd+0.3,118,24,'z+',t);}
     K.box(b0+16,b0+40,hc-30,hc-6,bd,bd+3,blkM,1.5);K.box(b0+19,b0+37,hc-27,hc-18,bd+3,bd+6.5,dimple,1);   // 翹板開關
     [b0+58,b0+100].forEach(x=>{K.lathe('y',-1,x,bh0,bd-28,[[0.01,0],[10,0],[10,7],[8.5,9],[8.5,18],[0.01,18]],sus,24);});   // 出線固定頭
-    [[b0+10,bh0+10],[b1-10,bh0+10],[b0+10,bh1-10],[b1-10,bh1-10]].forEach(([x,h])=>K.screw(x,h,bd,1,2.6,blkM));
+    [[b0+10,bh0+10],[b1-10,bh0+10],[b0+10,bh1-10],[b1-10,bh1-10]].forEach(([x,h])=>K.screw(x,h,bd,1,2.6,blkM));});
   });
   /* 樞軸：機身繞橫軸（d）傾斜 */
   const pivot=new TH.Group(),par=body.parent;par.remove(body);pivot.add(body);par.add(pivot);
