@@ -1072,7 +1072,7 @@ function frame(now){
       if(mv.state==='down')need=Math.max(need,mv.down-mv.hMin+20);});
     lift+=(need-lift)*k;}
   if(product){const goal=state.svc&&svcGroup?1:0;svcT+=Math.sign(goal-svcT)*Math.min(Math.abs(goal-svcT),dt*1.6);
-    {const showStage=!(goal||svcT>0.001);   /* 維修孔顯示時隱藏展示台（轉盤、底座、燈圈），收回後才出現 */
+    {const showStage=!(goal||svcT>0.001||movers.some(m=>m.hideStage));   /* 渦流扇下吹角度時也隱藏展示台 */   /* 維修孔顯示時隱藏展示台（轉盤、底座、燈圈），收回後才出現 */
      if(discGroup&&discGroup.visible!==showStage){discGroup.visible=showStage;stageGroup.children.forEach(c=>{if(!(c.material&&c.material.isShadowMaterial))c.visible=showStage;});}}const e=svcT*svcT*(3-2*svcT);
     if(svcGroup){svcGroup.visible=svcT>0.005;if(svcGroup.visible)svcGroup.traverse(c=>{if(c.material)c.material.opacity=c.userData.op0*Math.max(0,(e-0.35)/0.65);});}
     product.position.y=discH+0.003+(baseLift+lift+e*svcLift)*MM;}
