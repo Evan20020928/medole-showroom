@@ -20,7 +20,7 @@ function build(K){
   const white=new TH.MeshStandardMaterial({color:C(0xeeeeea),roughness:.45,side:TH.DoubleSide});
   const dark=new TH.MeshStandardMaterial({color:C(0x0b0b0c),roughness:.95,side:TH.DoubleSide});
 
-  const L=1235,X0=-L/2,hc=160,R=152.5,RR=158;
+  const L=1235,X0=-L/2,hc=450,R=152.5,RR=158;
   const xN1=X0+110,xC1=X0+336,xF0=X0+344,xF1=X0+604,xM0=X0+612,xM1=X0+762,xB0=X0+770,xS=X0+1020,xB1=X0+1200,xp=(xM0+xM1)/2;
 
   /* 有肋筒（沿 x 軸）：r0→r1，n 條縱向凹槽 */
@@ -112,14 +112,14 @@ function build(K){
   K.tag(X0+L-10,hc+170,0,[1,0,0],'RA','吸風口','擴口式');
   K.tag(xp+175,hc+110,R+62,[0,0,1],'CB','控制盒');
   K.tag(xp,HB+90,0,[0,1,0],'HB','吊架','可調角度');
-  K.dim([X0,0,R+70],[X0+L,0,R+70],[0,0,60],String(L));
+  K.dim([X0,hc-RR,R+70],[X0+L,hc-RR,R+70],[0,0,60],String(L));
   K.dim([X0+L,hc-RR,-RR],[X0+L,hc+RR,-RR],[60,0,0],'Ø305');
-  K.dim([xp-120,0,-AD-6],[xp-120,HB+70,-AD-6],[0,0,-60],String(Math.round(HB+70)));
+  K.dim([xp-120,hc-RR,-AD-6],[xp-120,HB+70,-AD-6],[0,0,-60],String(Math.round(HB+70-(hc-RR))));
 }
 
 (window.MEDOLE_MODELS=window.MEDOLE_MODELS||[]).push({
   id:'MDF-1200DCM1',slug:'mdf-1200dcm1',cat:'vf',kind:'強力遠程渦流扇',finish:'black',material:'黑色有肋筒身',
-  center:{x:0,d:0},footprint:{L:1235,D:360,H:470},
+  center:{x:0,d:0},footprint:{L:1235,D:360,H:720},
   note:'外觀以官網產品圖為主、實拍照片補細節；官網型錄 PDF 無法讀取，尺寸依照片比例估算（全長約 1235、筒身 Ø305、出風口 Ø215），待型錄尺寸校正。',
   variants:{fixed:'噴集式出風口・擴口式吸風口'},
   build(K){build(K);}
