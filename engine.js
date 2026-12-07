@@ -609,6 +609,7 @@ function renderPull(){{const h3=document.querySelector('#pullBox h3');if(h3&&h3.
       if(out){setPlaying(false);state.angleGoal=orbit.th+(mv.view!=null?mv.view:PI+0.55);}return;}
     mv.anim=null;
     mv.state=id==='in'?null:id;
+    if(mv.resetOnDims&&mv.state&&state.dims)setDims(false);   /* 調下吹角度時收起尺寸線（尺寸只對應水平） */
     if(id!=='in'&&mv.door)mv.door.state='side';                                            // pulling a part out opens its access door first
     if(id==='in'&&mv.kind==='door')movers.forEach(o=>{if(o.door===mv){o.state=null;o.anim=null;}});      // closing the door puts the parts back first
     renderPull();
@@ -676,7 +677,9 @@ let svcCam=null;
 $('btnSvc').onclick=e=>{state.svc=!state.svc;e.currentTarget.setAttribute('aria-pressed',state.svc);
   if(state.svc){svcCam={r:orbit.rGoal,ph:orbit.phGoal};orbit.rGoal=orbit.rGoal*1.55;orbit.phGoal=0.62;}   /* 拉遠、從斜上方看整片天花板與開孔 */
   else if(svcCam){orbit.rGoal=svcCam.r;orbit.phGoal=svcCam.ph;svcCam=null;}};
-$('btnDims').onclick=e=>{state.dims=!state.dims;e.currentTarget.setAttribute('aria-pressed',state.dims);if(dimGroup)dimGroup.visible=state.dims;};
+function setDims(on){state.dims=on;$('btnDims').setAttribute('aria-pressed',on);if(dimGroup)dimGroup.visible=on;
+  if(on&&movers.some(m=>m.resetOnDims&&m.state)){movers.forEach(m=>{if(m.resetOnDims)m.state=null;});renderPull();}}   /* 尺寸線以水平狀態標示：開尺寸線時渦流扇自動回水平 */
+$('btnDims').onclick=()=>setDims(!state.dims);
 const sheet=$('sheet');
 $('sheetToggle').onclick=()=>{const c=sheet.dataset.collapsed!=='true';sheet.dataset.collapsed=c;$('sheetToggle').setAttribute('aria-expanded',!c);
   document.documentElement.classList.toggle('sheet-open',!c);requestAnimationFrame(()=>{if(typeof refit==='function')refit();});};

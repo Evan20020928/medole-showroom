@@ -112,7 +112,7 @@ function build(K,LEN){LEN=LEN||920;
       S.forEach(([ph,a0,sp],i)=>{const u=((now*0.35*sp+ph)%1),x=-u*950,r=60+u*150,a=a0+u*9;P[i*3]=x;P[i*3+1]=r*Math.cos(a);P[i*3+2]=r*Math.sin(a);
         const f=Math.min(1,Math.min(1,u*5)*Math.pow(1-u,0.5)*1.4)*this.t,bg=[0.93,0.95,0.95];Cc[i*3]=bg[0]+(0.0-bg[0])*f;Cc[i*3+1]=bg[1]+(0.52-bg[1])*f;Cc[i*3+2]=bg[2]+(0.58-bg[2])*f;});
       flow.geometry.attributes.position.needsUpdate=true;flow.geometry.attributes.color.needsUpdate=true;return 0;}};
-  const tilt={kind:'custom',name:'出風角度（吊架樞軸）',noView:true,labels:[['in','水平','0°'],['15','下吹','15°'],['30','下吹','30°']],a:0,
+  const tilt={kind:'custom',name:'出風角度（吊架樞軸）',noView:true,resetOnDims:true,labels:[['in','水平','0°'],['15','下吹','15°'],['30','下吹','30°']],a:0,
     update(dt){const goal=(+this.state||0)*Math.PI/180;this.a+=(goal-this.a)*Math.min(1,dt*2.2);pivot.rotation.z=this.a;this.hideStage=(+this.state||0)>0;   /* 切回水平立即顯示展示台 */
       const s=Math.sin(this.a),c=Math.cos(this.a),low=Math.min(-(687*KA*s+110*KR*c),-(347*KA*s+RR*KR*c),-(RR*KR*c));return Math.max(0,-(hc+low)+4);}};
   K.movers.push(run,tilt);K.service({none:true});
