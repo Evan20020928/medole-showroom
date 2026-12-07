@@ -1,8 +1,8 @@
 /* 米多力 強力遠程渦流扇（MDF-1200DCM1）
    外觀以官網產品圖為主、實拍照片補細節：噴集式出風口（細管＋有肋錐筒）→ 法蘭環 → 有肋前筒 → 香檳銀馬達段（吊架樞軸）→ 有肋後筒 → 擴口式圓唇吸風口（不鏽鋼網罩＋白色扇葉）。
-   U 型吊架跨過機身、頂部 L 型安裝板（長孔）；後筒側面黑色控制盒（白色 MEDOLE、翹板開關、兩顆出線固定頭）。
+   U 型吊架跨過機身、頂部 L 型安裝板（長孔）；後筒側面黑色電器盒（鎖在吊架臂外側；白色 MEDOLE、翹板開關、兩顆出線固定頭）。
    尺寸：型錄外型 920 × 300 × 463 mm（DCM1 110V／DCM2 220V）。
-   平面座標 mm：x = 軸向（出風口 −x → 吸風口 +x），d = 橫向（控制盒側 = +d），h = 高度。 */
+   平面座標 mm：x = 軸向（出風口 −x → 吸風口 +x），d = 橫向（電器盒側 = +d），h = 高度。 */
 (function(){
 const DATA=window.MEDOLE_DATA=window.MEDOLE_DATA||{specs:{}};
 const SPEC={cat:'vf',size:'920*300*463',motor:'DC 直流無刷馬達',speeds:'12',cmh:'330～1200',w:'7～120',db:'34／38／34／36',kg:'13.4',gkg:'14.5',
@@ -81,15 +81,6 @@ function build(K,LEN){LEN=LEN||920;
      const dot=document.createElement('canvas');dot.width=dot.height=64;{const c=dot.getContext('2d'),gr=c.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,64,64);}
      flow=new TH.Points(g,new TH.PointsMaterial({size:0.05,map:new TH.CanvasTexture(dot),vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:TH.NormalBlending}));flow.position.set(K.cx(X0),hc,K.cz(0));flow.visible=false;flow.frustumCulled=false;
      flow.userData.seed=Array.from({length:N},(_,i)=>[i/N,Math.random()*Math.PI*2,0.6+Math.random()*0.5]);K.addMesh(flow);}
-    /* 控制盒（後筒 +d 側） */
-    const b0=xp+95,b1=xp+255,bh0=hc-62,bh1=hc+78,bd=R+60;uni((b0+b1)/2,()=>{   /* 控制盒整組等比例（不受機身軸向縮放影響，LOGO 不變形） */
-    K.box(b0,b1,bh0,bh1,118,bd,blkM,3);
-    {const t=new TH.CanvasTexture(document.createElement('canvas'));const cv=t.image;cv.width=702;cv.height=142;t.encoding=TH.sRGBEncoding;
-     const im=new Image();im.onload=()=>{const g=cv.getContext('2d');g.drawImage(im,0,0,702,142);g.globalCompositeOperation='source-in';g.fillStyle='#ffffff';g.fillRect(0,0,702,142);t.needsUpdate=true;};im.src='icons/medole-logo.png';
-     K.decal((b0+b1)/2+6,hc+30,bd+0.3,118,24,'z+',t);}
-    K.box(b0+16,b0+40,hc-30,hc-6,bd,bd+3,blkM,1.5);K.box(b0+19,b0+37,hc-27,hc-18,bd+3,bd+6.5,dimple,1);   // 翹板開關
-    [b0+58,b0+100].forEach(x=>{K.lathe('y',-1,x,bh0,bd-28,[[0.01,0],[10,0],[10,7],[8.5,9],[8.5,18],[0.01,18]],sus,24);});   // 出線固定頭
-    [[b0+10,bh0+10],[b1-10,bh0+10],[b0+10,bh1-10],[b1-10,bh1-10]].forEach(([x,h])=>K.screw(x,h,bd,1,2.6,blkM));});
   });
   /* 樞軸：機身繞橫軸（d）傾斜 */
   const pivot=new TH.Group(),par=body.parent;par.remove(body);pivot.add(body);par.add(pivot);
@@ -103,6 +94,15 @@ function build(K,LEN){LEN=LEN||920;
   K.box(xp-38,xp+38,HB,HB+4,-150,150,blkM,1.5);
   K.box(xp+34,xp+38,HB+4,HB+70,-150,150,blkM,1.5);
   for(let k=-2;k<=2;k++){K.box(xp+37.6,xp+38.4,HB+26,HB+40,k*55-14,k*55+14,dimple,5);K.box(xp-6,xp+6,HB+3.8,HB+4.4,k*55-3,k*55+3,dimple,3);}
+  /* 電器盒：鎖在 +d 側吊架臂外側（不隨機身傾斜、不嵌入機身），白色 MEDOLE 在外側面、翹板開關在朝出風口的側面、底部兩顆出線固定頭 */
+  {const b0=xp-62,b1=xp+112,bh0=hc-78,bh1=hc+96,d0=AD+6,bd=d0+62;
+   K.box(b0,b1,bh0,bh1,d0,bd,blkM,3);
+   const t=new TH.CanvasTexture(document.createElement('canvas'));const cv=t.image;cv.width=702;cv.height=142;t.encoding=TH.sRGBEncoding;
+   const im=new Image();im.onload=()=>{const g=cv.getContext('2d');g.drawImage(im,0,0,702,142);g.globalCompositeOperation='source-in';g.fillStyle='#ffffff';g.fillRect(0,0,702,142);t.needsUpdate=true;};im.src='icons/medole-logo.png';
+   K.decal((b0+b1)/2+8,hc+12,bd+0.3,112,112*142/702,'z+',t);
+   K.box(b0-3,b0,hc-58,hc-30,bd-36,bd-18,blkM,1.5);K.box(b0-6.5,b0-3,hc-52,hc-42,bd-33,bd-21,dimple,1);   // 翹板開關（朝出風口側面）
+   [b0+70,b0+122].forEach(x=>K.lathe('y',-1,x,bh0,(d0+bd)/2,[[0.01,0],[11,0],[11,7],[9,9],[9,19],[0.01,19]],sus,24));   // 出線固定頭
+   [[b0+9,bh0+9],[b1-9,bh0+9],[b0+9,bh1-9],[b1-9,bh1-9]].forEach(([x,h])=>K.screw(x,h,bd,1,2.4,blkM));}
 
   /* 互動：運轉（扇葉旋轉＋渦旋氣流）、出風角度（下吹 0／15／30°） */
   const run={kind:'custom',name:'運轉',noView:true,labels:[['in','停止','—'],['on','運轉','渦旋氣流']],t:0,
@@ -120,7 +120,7 @@ function build(K,LEN){LEN=LEN||920;
   const sx=x=>xp+(x-xp)*KA,xa=sx(X0),xb=sx(X0+L),rr=RR*KR;
   K.tag(xa+20,hc+130,0,[-1,0,0],'SA','出風口','噴集式');
   K.tag(xb-10,hc+150,0,[1,0,0],'RA','吸風口','擴口式');
-  K.tag(xp+130,hc+100,(R+62)*KR,[0,0,1],'CB','控制盒');
+  K.tag(xp+25,hc+120,AD+68,[0,0,1],'CB','電器盒');
   K.tag(xp,HB+90,0,[0,1,0],'HB','安裝架','吊頂／壁掛');
   K.dim([xa,hc-rr,rr+60],[xb,hc-rr,rr+60],[0,0,60],String(LEN));
   K.dim([xp-90,HB+70,-150],[xp-90,HB+70,150],[0,40,0],'300');
