@@ -55,11 +55,11 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);overflow:hid
 .dim{position:absolute;left:0;top:0;font:500 12px/1 var(--f-mono);color:var(--accent);background:var(--panel-solid);padding:3px 6px;border-radius:4px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 
 .head{position:absolute;top:max(16px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:min(440px,calc(100% - 32px));pointer-events:none}
-.eyebrow{font:500 12px/1 var(--f-body);letter-spacing:.18em;color:var(--muted)}
-.model{font:800 clamp(34px,6vw,58px)/.95 var(--f-display);letter-spacing:-.02em;margin:8px 0 10px;text-wrap:balance}
+.eyebrow{font:500 12px/1 var(--f-body);letter-spacing:.18em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:12px}
+.model{font:800 clamp(34px,6vw,58px)/.95 var(--f-display);letter-spacing:-.02em;margin:8px 0 10px;white-space:nowrap;height:calc(clamp(34px,6vw,58px) * .95);display:flex;align-items:flex-end}   /* 固定高度：切換型號時下方按鈕不跳動 */
 .model span{color:var(--accent)}
 .model.long{font-size:clamp(26px,3.6vw,44px);white-space:nowrap}
-.kpis{display:flex;gap:18px;flex-wrap:wrap}
+.kpis{display:flex;gap:18px;flex-wrap:nowrap;height:37px;overflow:hidden}
 .kpis div{display:flex;flex-direction:column;gap:4px}
 .kpis b{font:500 22px/1 var(--f-mono);font-variant-numeric:tabular-nums}
 .kpis b small{font-size:12px;color:var(--muted);margin-left:3px}
@@ -137,7 +137,7 @@ button svg{width:16px;height:16px}
   /* panel open: shorter panel, compact header and chips so the model gets more room */
   html.sheet-open .sheet{max-height:39%;padding:8px 12px;gap:8px}
   html.sheet-open .sheet .body{gap:10px}
-  html.sheet-open .head .model{font-size:28px;line-height:1}
+  html.sheet-open .head .model{font-size:28px;line-height:1;height:28px}
   html.sheet-open .headbtns{margin-top:6px}
   html.sheet-open .modelbtn{min-height:34px;padding:6px 10px;font-size:13px}
   html.sheet-open .sheet .chip{padding:5px 7px}
