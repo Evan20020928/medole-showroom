@@ -450,7 +450,7 @@ function dispose(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
 /* ---------- product ---------- */
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
 /* ---------- 維修孔（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
-const SVC_SIZE={'MD-70LBDN':[1200,900],'MD-70LBAD':[1300,700],'MD-100LB':[1200,700],'MD-130LB':[1000,600],'MD-140LB':[1200,700],'MD-210LB':[1400,700],'MD-250LB':[1400,700],'MD-300LBD':[1600,900]};
+const SVC_SIZE={'MD-30LB':[800,600],'MD-A40LB':[800,600],'MD-35LB-TP':[800,600],'MD-40LBD':[900,600],'MD-70LBD':[900,600],'MD-70LBDN':[1200,900],'MD-70LBAD':[1300,700],'MD-100LB':[1200,700],'MD-130LB':[1000,600],'MD-140LB':[1200,700],'MD-210LB':[1400,700],'MD-250LB':[1400,700],'MD-300LBD':[1600,900]};   /* 官網型錄「維修孔參考尺寸」 */
 let svcGroup=null,svcLift=0,svcT=0,springGroup=null,baseLift=0;
 /* ---------- 減震彈簧組（使用者 Rhino 模型）：每個吊耳孔下方一組，牙條穿過吊耳 ---------- */
 let SPRING=null;
@@ -505,14 +505,9 @@ function buildService(g,K,def){
     const sx=up(2*hx+2*pad),sz=up(2*hz+pad+fr),z0=bb.min.z-pad;
     o={cx,cz:z0+sz/2,sx,sz,title:'建議維修孔 '+Math.max(sx,sz)+' × '+Math.min(sx,sz)+' mm'};}
   else if(K.svc){o=Object.assign({},K.svc);o.cx=K.cx(o.x);o.cz=K.cz(o.d);o.sx=o.w;o.sz=o.dd;}
-  else{   /* 除濕機：官網建議 900 × 600，900 沿機體長邊；開口中心往電器盒方向偏約 300（實際施工較好維修） */
-    const cb=K.anchors.find(a=>a.code==='CB'),alongX=hx>=hz;let ox=0,oz=0;
-    if(cb){const dx=(cb.p.x-cx)/hx,dz=(cb.p.z-cz)/hz;   /* 沿機體長邊往電器盒那一端偏；電器盒在長邊中段時才往深度方向偏 */
-      if(alongX?Math.abs(dx)>0.25:Math.abs(dz)<=0.25)ox=Math.sign(dx)*300;else oz=Math.sign(dz)*300;}
-    const sz=SVC_SIZE[def&&def.id];   /* 官網各機型建議維修孔（長 × 寬，長邊沿機體長向）；有指定尺寸者開口置中 */
-    const A=sz?sz[0]:900,B=sz?sz[1]:600;
-    const ax=sz?true:alongX;   /* 指定尺寸：長邊沿機型長向 x（型錄 W） */
-    o={cx:cx+ox,cz:cz+oz,sx:ax?A:B,sz:ax?B:A,title:'建議維修孔 '+A+' × '+B+' mm'};}
+  else{   /* 除濕機（官網型錄外型尺寸圖）：維修孔紅色虛線框包住整台機器俯視外框（含吊耳、電器盒、法蘭），置中；尺寸照型錄，長邊沿機體寬向 */
+    const sz=SVC_SIZE[def&&def.id]||[900,600],A=sz[0],B=sz[1];
+    o={cx,cz,sx:A,sz:B,title:'建議維修孔 > '+A+' × '+B+' mm'};}
   const level=bb.min.y-100,TH=9;   // 天花板面：機體（含吊耳）最低點往下 100（型錄「最小 100」）
   const S=new T.Group();S.userData.lift=Math.max(0,-(level-TH)+30);
   const x0=Math.min(bb.min.x,o.cx-o.sx/2)-200,x1=Math.max(bb.max.x,o.cx+o.sx/2)+200,z0=Math.min(bb.min.z,o.cz-o.sz/2)-150,z1=Math.max(bb.max.z,o.cz+o.sz/2)+250;
@@ -708,7 +703,7 @@ function specRows(id,def){
     r('整機 PM2.5 過濾效率','95% 以上','txt');
     r('馬達','DC 直流變頻','txt');
     r('機體材質',(def&&def.material)||'鍍鋅鋼板','txt');
-    r('建議維修孔',({'MH-D2DCPMTHZ':'1000 × 900','MH-D3DCPMTHZ':'1100 × 900','MH-D4DCPMTHZ':'1100 × 1100','MH-D6DCPMTHZ':'1200 × 1200','MH-D8DCPMTHZ':'1400 × 1200','MH-D10DCPMTHZ':'1500 × 1400','MH-D13DCPMTHZ':'1600 × 1500'}[id]||'')+' mm（整機可直上直下，電控箱側留維修空間）','txt');
+    r('建議維修孔','450 × 450 mm（維修門側，距機體約 150）','txt');
     r('濾網保養','每 90 天自行檢查是否須更新','txt');
     return rows;}
   if(catOf(id)==='ap'){
@@ -729,7 +724,7 @@ function specRows(id,def){
     r('附屬裝置','過熱斷電保護、濾網阻塞偵測、火災斷電（附乾接點）、啟停乾接點','txt');
     r('選購裝置','WiFi APP 控制、空氣品質感測器（有線／無線）','txt');
     r('機體材質',(def&&def.material)||s.body,'txt');
-    r('建議維修孔','900 × 600 mm','txt');
+    r('建議維修孔','≧ 600 × 450 mm（濾網門側）','txt');
     return rows;}
   r('外型尺寸 W×D×H',s.size?s.size.replace(/\*/g,' × ')+' mm':'');
   r('除濕能力',s.cap30?s.cap30+' L/日 <small>(30℃/80%RH)</small>':'');
@@ -751,7 +746,7 @@ function specRows(id,def){
   if(s.sus304&&s.sus304!=='—')r('SUS304 不鏽鋼機體',s.sus304,'txt');
   r('機體材質',(def&&def.material)||C.body,'txt');
   r('壓縮機保護',s.comp&&s.comp!=='—'?s.comp:'','txt');
-  r('排水管',C.drain);r('適用環境',C.env);r('濕度設定',C.hum_set,'txt');
+  r('排水管',C.drain?C.drain+'（六分管）':'');r('建議維修孔',SVC_SIZE[id]?'> '+SVC_SIZE[id].join(' × ')+' mm（型錄參考尺寸）':'','txt');r('適用環境',C.env);r('濕度設定',C.hum_set,'txt');
   return rows;
 }
 function renderSheet(id,def,v){

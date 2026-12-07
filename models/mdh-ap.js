@@ -125,8 +125,8 @@ function build(K,id){
   movers.splice(1,0,{kind:'all',name:'五道濾網同時抽出',members:movers.filter(o=>o.kind==='slideD'),durs:[1.25,1.5,0.95,1.7,2.1],door:doorMv,view:0.3,
     labels:[['in','全部收回','依序'],['side','同時抽出','快慢不同']],g:new TH.Group()});
   movers.forEach(mv=>K.movers.push(mv));
-  /* 維修孔 900 × 600（使用者指定）：長邊沿機體長向，中心對齊濾網維修門（x＝門中心，d＝門板面） */
-  K.service({x:0,d:dF-20,w:900,dd:600,title:'建議維修孔 900 × 600 mm'});   /* 使用者俯視示意：長向置中於機體；前後涵蓋機體大部分（內緣距背面約 40），往維修門側外伸約 280 */
+  /* 官網型錄示意：維修孔 ≧600（沿長向）× 450（沿深度），位於濾網門側；長向對齊濾網門中心，深度方向以門板面為中心（濾網可往外抽出） */
+  K.service({x:(ax0+ax1)/2,d:dF,w:600,dd:450,title:'建議維修孔 ≧ 600 × 450 mm'});
 
   /* 尺寸線：含法蘭總長 778、吊孔距 680、寬 420（含控制盒）、高 240 */
   const dFr=dF+CBD;
