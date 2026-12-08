@@ -83,9 +83,10 @@
     /* ---------- return side (back, filter return box) ---------- */
     const rid=v.ret.id;let rTip=0,rTagX=542.5;
     if(rid==='r1'){
-      K.box(288,872,79,310,95,162,m.body2,4);window.MEDOLE_FAMILIES.boxFilters(K,{x0:288,x1:872,h0:79,h1:310,d0:95,d1:162},{src:'70',carbon:true,back:162});
-      K.ovalDuct({x:569,d:95,dir:-1,hPlate:195,h:195,plateW:270,plateH:148,plateT:18.5,cone:28.5,od:OD8,len:42});
-      rTip=6;rTagX=569;
+      /* 單回風箱與雙／三／四回同尺寸（x 286.8–1026.5、d 49–162），8" 橢圓接頭置中於回風箱 */
+      K.box(286.8,1026.5,79,310,49,162,m.body2,4);window.MEDOLE_FAMILIES.boxFilters(K,{x0:286.8,x1:1026.5,h0:79,h1:310,d0:49,d1:162},{src:'70',carbon:true,back:162});
+      K.ovalDuct({x:570,d:49,dir:-1,hPlate:195,h:195,plateW:270,plateH:148,plateT:18.5,cone:28.5,od:OD8,len:42});
+      rTip=49-18.5-28.5-42;rTagX=570;
     }else{
       K.box(286.8,1026.5,79,310,49,162,m.body2,4);window.MEDOLE_FAMILIES.boxFilters(K,{x0:286.8,x1:1026.5,h0:79,h1:310,d0:49,d1:162},{src:'70',carbon:true,back:162});
       const set=rid==='r2'?[[455.5,OD6],[686,OD6]]:rid==='r3'?[[382,OD4],[551,OD6],[716,OD4]]:[[353.5,OD4],[479.5,OD4],[605.5,OD4],[731.5,OD4]];
