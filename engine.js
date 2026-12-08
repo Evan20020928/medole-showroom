@@ -452,7 +452,7 @@ let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null}
 /* ---------- 維修孔（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
 const SVC_EXT=['MD-130LB','MD-210LB','MD-250LB','MD-300LBD'];   /* 這幾台開孔往電器盒側再延伸 200 */
 const svcSize=id=>{const b=(SVC_SIZE[id]||[900,600]).slice();if(SVC_EXT.includes(id))b[1]+=200;return b;};
-const SVC_SIZE={'MD-30LB':[800,600],'MD-A40LB':[800,600],'MD-35LB-TP':[800,600],'MD-40LBD':[900,600],'MD-70LBD':[900,600],'MD-70LBDN':[1200,900],'MD-70LBAD':[1300,700],'MD-100LB':[1200,700],'MD-130LB':[1000,600],'MD-140LB':[1200,700],'MD-210LB':[1400,700],'MD-250LB':[1400,700],'MD-300LBD':[1600,900]};   /* 官網型錄「維修孔參考尺寸」 */
+const SVC_SIZE={'MD-30LB':[800,600],'MD-A40LB':[800,600],'MD-35LB-TP':[800,600],'MD-40LBD':[900,600],'MD-70LBD':[900,600],'MD-70LBDN':[1200,900],'MD-70LBAD':[700,1000],'MD-100LB':[1200,700],'MD-130LB':[1000,600],'MD-140LB':[1200,700],'MD-210LB':[1400,700],'MD-250LB':[1400,700],'MD-300LBD':[1600,900]};   /* 官網型錄「維修孔參考尺寸」 */
 let svcGroup=null,svcLift=0,svcT=0,springGroup=null,baseLift=0;
 /* ---------- 減震彈簧組（使用者 Rhino 模型）：每個吊耳孔下方一組，牙條穿過吊耳 ---------- */
 let SPRING=null;
@@ -513,7 +513,7 @@ function buildService(g,K,def){
     /* 往電器盒方向：130／210／250／300 開孔往電器盒側延伸 200（尺寸變大）；其他機型整個開孔往電器盒平移 200（尺寸不變） */
     const cb=K.anchors.find(a=>a.code==='CB');let ux=0,uz=0;
     if(cb){const dx=(cb.p.x-cx)/hx,dz=(cb.p.z-cz)/hz;if(Math.abs(dx)>=Math.abs(dz))ux=Math.sign(dx);else uz=Math.sign(dz);}
-    const ext=SVC_EXT.includes(def&&def.id),sh=ext?100:200;
+    const ext=SVC_EXT.includes(def&&def.id),sh=def&&def.id==='MD-70LBAD'?0:ext?100:200;   /* 70LBAD 700×1000 置中包住整機（使用者示意） */
     o={cx:cx+ux*sh,cz:cz+uz*sh,sx:A,sz:B,title:'建議維修孔 > '+A+' × '+B+' mm'};
     if(ext&&ux){o.sx=A+200;o.sz=B-200;}   /* 電器盒在長向端時，延伸改沿長向 */}
   const level=bb.min.y-100,TH=9;   // 天花板面：機體（含吊耳）最低點往下 100（型錄「最小 100」）
