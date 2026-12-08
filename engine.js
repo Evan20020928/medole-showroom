@@ -551,6 +551,10 @@ function buildProduct(def,vkey){
   plates.length=0;
   const g=new T.Group();const K=makeKit(g,def.center);
   K.id=def.id;def.build(K,parseVariant(def,vkey));
+  if(SUS_OPT.includes(def.id)){   /* 除濕機選配 SUS304 不鏽鋼機體：互動最下方切換機殼材質 */
+    const mv={kind:'custom',name:'機體材質（選配）',noView:true,labels:[['in','標準',def.finish==='black'?'黑色塗裝':'米白塗裝'],['sus','不鏽鋼','SUS304']],state:SUS_ON[def.id]?'sus':null,
+      update(){const want=this.state==='sus'?'sus':def.finish;if(this._f!==want){this._f=want;SUS_ON[def.id]=want==='sus';applyFinish(want);}return 0;}};
+    K.movers.push(mv);}
   springGroup=addSprings(g,K);
   // dimension lines
   dimGroup=new T.Group();
@@ -582,6 +586,7 @@ function getCss(v){return getComputedStyle(document.documentElement).getProperty
 
 /* ---------- filters that slide out (互動：側拉／下拉約 50%) ---------- */
 let movers=[],lift=0;
+const SUS_OPT=['MD-40LBD','MD-70LBD','MD-140LB','MD-210LB','MD-250LB','MD-300LBD'],SUS_ON={},FINISH_NAME={ivory:'米白粉體塗裝',white:'米白粉體塗裝',black:'黑色粉體塗裝'};
 /* 三折式 path planner (top view, x–d plane): slide s1 → fold t1 → slide s2 → fold t2, each step as far as it can go (≤ 1/3, 30°, 1/3, 45°)
    without any panel touching an obstacle (drain head, the return box outside its slot band). Panels fold toward −d (away from the unit). */
 function planFold(f,obs){
