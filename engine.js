@@ -450,6 +450,8 @@ function dispose(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
 /* ---------- product ---------- */
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
 /* ---------- 維修孔（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
+const SVC_EXT=['MD-130LB','MD-210LB','MD-250LB','MD-300LBD'];   /* 這幾台開孔往電器盒側再延伸 200 */
+const svcSize=id=>{const b=(SVC_SIZE[id]||[900,600]).slice();if(SVC_EXT.includes(id))b[1]+=200;return b;};
 const SVC_SIZE={'MD-30LB':[800,600],'MD-A40LB':[800,600],'MD-35LB-TP':[800,600],'MD-40LBD':[900,600],'MD-70LBD':[900,600],'MD-70LBDN':[1200,900],'MD-70LBAD':[1300,700],'MD-100LB':[1200,700],'MD-130LB':[1000,600],'MD-140LB':[1200,700],'MD-210LB':[1400,700],'MD-250LB':[1400,700],'MD-300LBD':[1600,900]};   /* 官網型錄「維修孔參考尺寸」 */
 let svcGroup=null,svcLift=0,svcT=0,springGroup=null,baseLift=0;
 /* ---------- 減震彈簧組（使用者 Rhino 模型）：每個吊耳孔下方一組，牙條穿過吊耳 ---------- */
@@ -507,8 +509,13 @@ function buildService(g,K,def){
     o={cx,cz:z0+sz/2,sx,sz,title:'建議維修孔 '+Math.max(sx,sz)+' × '+Math.min(sx,sz)+' mm'};}
   else if(K.svc){o=Object.assign({},K.svc);o.cx=K.cx(o.x);o.cz=K.cz(o.d);o.sx=o.w;o.sz=o.dd;}
   else{   /* 除濕機（官網型錄外型尺寸圖）：維修孔紅色虛線框包住整台機器俯視外框（含吊耳、電器盒、法蘭），置中；尺寸照型錄，長邊沿機體寬向 */
-    const sz=SVC_SIZE[def&&def.id]||[900,600],A=sz[0],B=sz[1];
-    o={cx,cz,sx:A,sz:B,title:'建議維修孔 > '+A+' × '+B+' mm'};}
+    const sz=svcSize(def&&def.id),A=sz[0],B=sz[1];
+    /* 往電器盒方向：130／210／250／300 開孔往電器盒側延伸 200（尺寸變大）；其他機型整個開孔往電器盒平移 200（尺寸不變） */
+    const cb=K.anchors.find(a=>a.code==='CB');let ux=0,uz=0;
+    if(cb){const dx=(cb.p.x-cx)/hx,dz=(cb.p.z-cz)/hz;if(Math.abs(dx)>=Math.abs(dz))ux=Math.sign(dx);else uz=Math.sign(dz);}
+    const ext=SVC_EXT.includes(def&&def.id),sh=ext?100:200;
+    o={cx:cx+ux*sh,cz:cz+uz*sh,sx:A,sz:B,title:'建議維修孔 > '+A+' × '+B+' mm'};
+    if(ext&&ux){o.sx=A+200;o.sz=B-200;}   /* 電器盒在長向端時，延伸改沿長向 */}
   const level=bb.min.y-100,TH=9;   // 天花板面：機體（含吊耳）最低點往下 100（型錄「最小 100」）
   const S=new T.Group();S.userData.lift=Math.max(0,-(level-TH)+30);
   const x0=Math.min(bb.min.x,o.cx-o.sx/2)-200,x1=Math.max(bb.max.x,o.cx+o.sx/2)+200,z0=Math.min(bb.min.z,o.cz-o.sz/2)-150,z1=Math.max(bb.max.z,o.cz+o.sz/2)+250;
@@ -760,7 +767,7 @@ function specRows(id,def){
   if(s.sus304&&s.sus304!=='—')r('SUS304 不鏽鋼機體',s.sus304,'txt');
   r('機體材質',(def&&def.material)||C.body,'txt');
   r('壓縮機保護',s.comp&&s.comp!=='—'?s.comp:'','txt');
-  r('排水管',C.drain?C.drain+'（六分管）':'');r('建議維修孔',SVC_SIZE[id]?'> '+SVC_SIZE[id].join(' × ')+' mm（型錄參考尺寸）':'','txt');r('適用環境',C.env);r('濕度設定',C.hum_set,'txt');
+  r('排水管',C.drain?C.drain+'（六分管）':'');r('建議維修孔',SVC_SIZE[id]?'> '+svcSize(id).join(' × ')+' mm':'','txt');r('適用環境',C.env);r('濕度設定',C.hum_set,'txt');
   return rows;
 }
 function renderSheet(id,def,v){
