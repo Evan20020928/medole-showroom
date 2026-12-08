@@ -593,7 +593,7 @@ function planFold(f,obs){
 const PULLHINT={dh:'按「側拉」會把濾網從側邊抽出，並轉到回風側方便觀看；三折式濾網會邊抽邊折（30°、45°）。接回風箱時，濾網從回風箱側面的抽取孔抽出。',
   erv:'先按維修門「拆下」：螺絲轉開退出、門板退出漸隱；再分別抽出全熱交換芯體與 PM2.5 濾網。',
   vf:'按「運轉」：扇葉轉動、出風口噴出螺旋擴散的渦旋氣流；「出風角度」可把機身沿吊架樞軸下吹 15°／30°。',
-  ap:'先按維修門「卸下」：兩顆黑色旋鈕轉開，握不鏽鋼把手把整片門取下；五道濾網可各自抽出，或按「同時抽出」一起抽出（各片快慢不同、錯開起步）；由回風側起：不鏽鋼 → 中效 → 甲醛 → 活性碳 → PM2.5。'};
+  ap:'先按維修門「卸下」：兩顆黑色旋鈕轉開，握不鏽鋼把手把整片門取下；五道濾網可各自抽出，或按「同時抽出」一起抽出（速度一致、依序錯開起步）；由回風側起：不鏽鋼 → 中效 → 甲醛 → 活性碳 → PM2.5。'};
 /* 「同時抽出」群組：按鈕狀態由成員決定 */
 const pullState=mv=>mv.kind==='all'?(mv.members.every(o=>o.state==='side')?'side':mv.members.every(o=>!o.state)?'in':''):(mv.state||'in');
 function renderPull(){{const h3=document.querySelector('#pullBox h3');if(h3&&h3.firstChild&&current.id)h3.firstChild.nodeValue=catOf(current.id)==='vf'?'運轉展示 ':'濾網抽取 ';}

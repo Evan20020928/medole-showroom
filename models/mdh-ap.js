@@ -121,9 +121,9 @@ function build(K,id){
       else{const tab=new TH.Mesh(new TH.BoxGeometry(t+2,40,18),fm.frameBlk);tab.position.set(K.cx((xa+xb)/2),fhc,K.cz(fd1-9));K.addMesh(tab);}   // 甲醛網：黑色拉帶
       if(t>10){const lw=Math.max(6,t-8),lh=fh*0.7,lb=new TH.Mesh(new TH.PlaneGeometry(lw,lh),labelMat(LABELS[i],lw,lh));lb.position.set(K.cx((xa+xb)/2),fhc,K.cz(fd1+0.6));K.addMesh(lb);}});   // 濾網側邊白色標籤
     movers.push({kind:'slideD',name:name,g,dist:fdep*(0.42+i*0.07),door:doorMv,view:0.3,labels:[['in','收回','原位'],['side','抽出','側拉']]});});
-  /* 五道濾網同時抽出：各自時長不同（PM2.5 最厚最慢、甲醛最薄最快），錯開起步 */
-  movers.splice(1,0,{kind:'all',name:'五道濾網同時抽出',members:movers.filter(o=>o.kind==='slideD'),durs:[1.25,1.5,0.95,1.7,2.1],door:doorMv,view:0.3,
-    labels:[['in','全部收回','依序'],['side','同時抽出','快慢不同']],g:new TH.Group()});
+  /* 五道濾網同時抽出：時長與抽出距離成正比（平均速度一致），錯開起步＋緩起緩停 */
+  movers.splice(1,0,{kind:'all',name:'五道濾網同時抽出',members:movers.filter(o=>o.kind==='slideD'),durs:[1.5,1.75,2.0,2.25,2.5],door:doorMv,view:0.3,
+    labels:[['in','全部收回','依序'],['side','同時抽出','依序抽出']],g:new TH.Group()});
   movers.forEach(mv=>K.movers.push(mv));
   /* 官網型錄示意：維修孔 ≧600（沿長向）× 450（沿深度），位於濾網門側；長向對齊濾網門中心，深度方向以門板面為中心（濾網可往外抽出） */
   K.service({x:(ax0+ax1)/2,d:dF,w:600,dd:450,title:'建議維修孔 ≧ 600 × 450 mm'});
