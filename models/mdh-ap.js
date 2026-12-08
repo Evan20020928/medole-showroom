@@ -74,7 +74,7 @@ function build(K,id){
      g.fillStyle='#132022';g.font='800 '+(id.length>7?104:116)+'px Archivo, "Noto Sans TC", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(id,W/2,Hh/2+4);});
    t.wrapS=t.wrapT=TH.ClampToEdgeWrapping;
    K.box(lx-lw/2,lx+lw/2,ly-lh/2,ly+lh/2,dF+CBD,dF+CBD+0.5,m.label);K.decal(lx,ly,dF+CBD+0.8,lw-2,lh-2,'z+',t);}
-  K.tag((cb.x0+cb.x1)/2,H+24,dF+CBD,[0,0,1],'CB','控制盒');
+  K.tag((cb.x0+cb.x1)/2,H+24,dF+CBD,[0,0,1],'CB','電器盒');
 
   /* ---------- 濾網門（螺絲固定，可拆）＋五道濾網 ---------- */
   const ax0=x0+81,ax1=x0+309,ah0=12,ah1=H-12;

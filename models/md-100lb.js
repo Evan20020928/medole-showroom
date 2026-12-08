@@ -9,8 +9,8 @@ const RET=OPTS.concat([{id:'f',name:'自然回',spec:'甲醛+初效',whole:true}
   note:'依 DXF 平面圖塊與型錄外型尺寸圖建模；未標註部位依圖面比例量取（誤差約 ±5 mm）。型錄標配為雙出雙回（8"×2），回風側亦可改為自然回（甲醛＋初效濾網，可側拉或下拉，依回風口比例比照 MD-70LB 3D 檔）；每個 8" 風口可各自改為 6"+6"、6"+4"+4" 或 4"×4，分歧風箱外型比照 MD-70LBDN 同規格風箱估計。',
   variants:{
     default:'8-8-8-8',
-    ports:[{id:'sa',side:'s',name:'出風口 A（控制盒側）'},{id:'sb',side:'s',name:'出風口 B'},
-           {id:'ra',side:'r',name:'回風口 A（控制盒側）',opts:RET},{id:'rb',side:'r',name:'回風口 B',opts:RET}],
+    ports:[{id:'sa',side:'s',name:'出風口 A（電器盒側）'},{id:'sb',side:'s',name:'出風口 B'},
+           {id:'ra',side:'r',name:'回風口 A（電器盒側）',opts:RET},{id:'rb',side:'r',name:'回風口 B',opts:RET}],
     opts:OPTS,
     /* 自然回 replaces the whole return side, so both return ports switch together */
     normalize(parts,changed){const i=2,j=3;
@@ -68,7 +68,7 @@ const RET=OPTS.concat([{id:'f',name:'自然回',spec:'甲醛+初效',whole:true}
     K.tag(654,Math.max(sa.top,sb.top)+24,sTip,[0,0,1],'SA','出風 '+v.ports.sa.name+'／'+v.ports.sb.name);
     K.tag(660,Math.max(ra.top,rb.top)+24,rTip,[0,0,-1],'RA',nat?'自然回・甲醛＋初效濾網（側拉／下拉）':'回風 '+v.ports.ra.name+'／'+v.ports.rb.name);
     K.tag(131,124,dr[2],[0,0,-1],'3/4"','排水頭');
-    K.tag(0,260,310,[-1,0,0],'CB','控制盒');
+    K.tag(0,260,310,[-1,0,0],'CB','電器盒');
     const dF=Math.max(611,sTip),dB=Math.min(0,rTip),D=Math.round(dF-dB);
     K.dim([0,0,dF],[1080,0,dF],[0,0,90],'1080');
     K.dim([72,45,180],[1060,45,180],[0,0,-300],'988');

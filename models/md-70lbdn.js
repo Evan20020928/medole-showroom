@@ -97,7 +97,7 @@
     K.tag(rTagX,195+70+24,rTip,[0,0,-1],'RA',v.ret.name+' '+v.ret.spec);
     K.tag(902,188+59+26,721.4,[0,0,1],'OA','新風 4"・電動風門');
     K.tag(130,122,134,[0,0,-1],'3/4"','排水頭');
-    K.tag(0,250,317,[-1,0,0],'CB','控制盒');
+    K.tag(0,250,317,[-1,0,0],'CB','電器盒');
 
     /* dimensions */
     const dFront=Math.max(721.4,sTip),dBack=Math.min(0,rTip),D=Math.round(dFront-dBack);

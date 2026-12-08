@@ -65,7 +65,7 @@ F.A=function(K,P,v){
     K.tag(rTag[0],rTag[1],rTip,[0,0,-1],'RA',v.ret.name+' '+v.ret.spec);
   }
   K.tag(P.drain.x,P.drain.h+40,-P.drain.len,[0,0,-1],'3/4"','排水頭');
-  K.tag(C.gx0,H*0.8,(C.d0+C.d1)/2,[-1,0,0],'CB','控制盒');
+  K.tag(C.gx0,H*0.8,(C.d0+C.d1)/2,[-1,0,0],'CB','電器盒');
 
   /* dimensions */
   const xL=C.gx0,xR=P.brR,dF=Math.max(sTip,D),dB=Math.min(rTip,0);
@@ -204,7 +204,7 @@ F.C=function(K,P,v){
   /* drain on the left end face */
   const dr=F.drain(K,{axis:'x',x:B.x0,d:P.drain.d,h:P.drain.h,len:22});
   K.tag(dr[0],P.drain.h+40,P.drain.d,[-1,0,0],'3/4"','排水頭');
-  K.tag((C.x0+C.x1)/2,C.h1+30,B.d1+C.dd,[0,0,1],'CB','控制盒');
+  K.tag((C.x0+C.x1)/2,C.h1+30,B.d1+C.dd,[0,0,1],'CB','電器盒');
   if(P.screws)F.screws(K,P.screws,B.d1);
   K.nameplate(P.plate.x,P.plate.h,B.d1+0.8,150,40,'z+',P.id,P.plate.sub);
   /* dims */

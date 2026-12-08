@@ -304,8 +304,7 @@ button.ghost{border-color:var(--line);background:var(--panel)}
 :root{--signal:#d0532a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--signal:#ff7a4d}}
 :root[data-theme="dark"]{--signal:#ff7a4d}
-.stage::before{content:attr(data-wm);position:absolute;right:max(340px,24vw);bottom:-4vw;z-index:-1;pointer-events:none;
-  font:800 clamp(220px,34vw,560px)/.8 var(--f-display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.4px rgba(23,25,26,.15);user-select:none}
+
 .head{max-width:min(620px,calc(100% - 32px))}
 .eyebrow{letter-spacing:.28em;color:var(--fg)}
 .eyebrow::before{width:36px;height:2px;background:var(--signal);opacity:1}
@@ -321,11 +320,37 @@ button.ghost{border-color:var(--line);background:var(--panel)}
 .sheet h2{color:var(--fg)}
 .sheet h2::before{content:"";display:inline-block;width:8px;height:8px;background:var(--signal);margin-right:8px;vertical-align:0}
 button.primary{background:var(--fg);color:var(--bg)}
-@media (max-width:760px){.stage::before{right:-4vw;bottom:auto;top:34vh;font-size:62vw;-webkit-text-stroke-width:1px}
+@media (max-width:760px){
   .model{font-size:clamp(40px,11.5vw,58px);height:calc(clamp(40px,11.5vw,58px) * .95);margin:10px 0 14px}
   .model.long{font-size:clamp(28px,7.6vw,40px);height:calc(clamp(40px,11.5vw,58px) * .95)}.kpis b{font-size:18px}.kpis{height:80px}}
 @media (max-width:760px){html.sheet-open .head .model{font-size:28px;height:28px;margin:6px 0 8px}}
 
+/* ===== Refine：標題比例重整、切換型號移至右上、規格面板標題常駐、手機標籤精簡 ===== */
+.eyebrow{font:600 15px/1.2 var(--f-body);letter-spacing:.2em;height:auto;gap:14px}
+.eyebrow::before{width:40px}
+.model{font-size:clamp(38px,5.2vw,72px);height:calc(clamp(38px,5.2vw,72px) * .95);margin:12px 0 18px}
+.model.long{font-size:clamp(28px,3.7vw,52px);height:calc(clamp(38px,5.2vw,72px) * .95)}
+.modelbtn{position:fixed;z-index:5;top:max(16px,env(safe-area-inset-top,0px));right:calc(max(16px,env(safe-area-inset-right,0px)) + 370px);
+  padding:9px 14px;border-radius:4px;letter-spacing:.06em;transition:background .18s var(--ease),border-color .18s var(--ease)}
+.modelbtn:hover{background:var(--panel-solid);border-color:var(--fg)}
+@media (min-width:761px){.head{max-width:min(620px,calc(100% - 540px))}}
+.sheet{overflow:hidden}
+.sheet>.body{overflow:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain;scrollbar-width:thin;margin-right:-6px;padding-right:6px}   /* 只捲內容，標題與收合鍵固定 */
+@media (max-width:760px){
+  .eyebrow{font-size:13px;letter-spacing:.14em;max-width:calc(100vw - 168px);gap:10px}
+  .eyebrow::before{width:18px}
+  .model{font-size:clamp(32px,9vw,42px);height:calc(clamp(32px,9vw,42px) * .95);margin:10px 0 12px}
+  .model.long{font-size:clamp(24px,6.6vw,32px);height:calc(clamp(32px,9vw,42px) * .95)}
+  .modelbtn{right:max(14px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));min-height:38px;padding:7px 11px;font-size:13px}
+  html.sheet-open .modelbtn{min-height:34px;padding:6px 10px}
+  .sheet{gap:0}
+  .sheet-toggle{position:relative;z-index:1}
+  .sheet[data-collapsed="false"] .sheet-toggle{border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:6px}
+  #labels .tag{pointer-events:auto;padding:4px 6px;gap:5px;background:color-mix(in srgb,var(--panel-solid) 78%,transparent)}
+  #labels .tag .tn,#labels .tag i{display:none}
+  #labels .tag.open{z-index:2}
+  #labels .tag.open .tn,#labels .tag.open i{display:inline}
+}
 </style>
 </head>
 <body>

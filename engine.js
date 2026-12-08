@@ -104,9 +104,11 @@ const mat={
   steel:new T.MeshStandardMaterial({color:0xb8bec2,metalness:.85,roughness:.35}),
   grey:new T.MeshStandardMaterial({color:0x6d7377,metalness:.3,roughness:.5}),
   warn:new T.MeshStandardMaterial({color:0xf2c230,roughness:.6}),
-  plinth:new T.MeshStandardMaterial({color:0xd9dfe0,metalness:.15,roughness:.35}),
-  disc:new T.MeshStandardMaterial({color:0xeef2f2,metalness:.1,roughness:.22}),
-  tick:new T.MeshStandardMaterial({color:0x9aa6a8,roughness:.6}),
+  plinth:new T.MeshStandardMaterial({color:lin(new T.Color(0x2a2d2e)),metalness:.15,roughness:.55,envMapIntensity:.5}),   // 石墨灰底座
+  disc:new T.MeshStandardMaterial({color:0xffffff,metalness:.02,roughness:.62,envMapIntensity:.6}),     // 暖石材轉盤面（貼圖：車削同心紋＋細斑點）
+  discSide:new T.MeshStandardMaterial({color:lin(new T.Color(0x232526)),metalness:.25,roughness:.45,envMapIntensity:.5}), // 轉盤側緣：墨黑
+  trim:new T.MeshStandardMaterial({color:lin(new T.Color(0xb8a07a)),metalness:.92,roughness:.28}),    // 香檳銅飾環
+  tick:new T.MeshStandardMaterial({color:lin(new T.Color(0x6b665e)),roughness:.7}),
   led:new T.MeshStandardMaterial({color:0x000000,emissive:0x2fb3b6,emissiveIntensity:2.2,roughness:.4}),
   frame:new T.MeshStandardMaterial({color:0xffffff,map:bindTex,metalness:0,roughness:.92}),   // 初效濾網包邊（淺灰布邊）
   wire:new T.MeshStandardMaterial({color:lin(new T.Color(0xd2d5d9)),map:meshTex,transparent:true,alphaTest:.02,depthWrite:false,metalness:.25,roughness:.6,side:T.DoubleSide}),   // 銀灰編織網；blended so far-away mesh averages out instead of moiré
@@ -432,15 +434,22 @@ function buildStage(R){
   if(stageGroup){scene.remove(stageGroup);dispose(stageGroup);}if(discGroup){turntable.remove(discGroup);dispose(discGroup);}
   R_disc=R;stageGroup=new T.Group();discGroup=new T.Group();
   const foot=shade(new T.Mesh(new T.CylinderGeometry(R+0.04,R+0.07,baseH,160),mat.plinth));foot.position.y=baseH/2;stageGroup.add(foot);
-  const led=new T.Mesh(new T.TorusGeometry(R+0.012,0.006,12,200),mat.led);led.rotation.x=PI/2;led.position.y=baseH+0.002;stageGroup.add(led);
+  const led=new T.Mesh(new T.TorusGeometry(R+0.018,0.0035,10,220),mat.trim);led.rotation.x=PI/2;led.position.y=baseH+0.001;stageGroup.add(led);   /* 底座上緣香檳銅細環 */
+  {const g2=new T.Mesh(new T.CylinderGeometry(R+0.072,R+0.074,0.004,160),mat.trim);g2.position.y=0.002;stageGroup.add(g2);}   /* 底座落地細邊 */
   const sh=canvasTex(256,256,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,w*0.2,w/2,w/2,w/2);gr.addColorStop(0,'rgba(0,0,0,0.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,w);});
   const blob=new T.Mesh(new T.PlaneGeometry((R+.2)*2.6,(R+.2)*2.6),new T.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false}));blob.rotation.x=-PI/2;blob.position.y=0.001;stageGroup.add(blob);
   const catcher=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.16}));catcher.rotation.x=-PI/2;catcher.receiveShadow=true;stageGroup.add(catcher);
   scene.add(stageGroup);
   turntable.position.y=baseH;
-  const disc=shade(new T.Mesh(new T.CylinderGeometry(R,R,discH,160),mat.disc));disc.position.y=discH/2;discGroup.add(disc);
+  if(!mat.disc.map){mat.disc.map=canvasTex(1024,1024,(g,w)=>{const c=w/2;g.fillStyle='#ddd8ce';g.fillRect(0,0,w,w);
+      const gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(.84,'rgba(255,255,255,.08)');gr.addColorStop(.845,'rgba(0,0,0,.06)');gr.addColorStop(1,'rgba(0,0,0,.02)');g.fillStyle=gr;g.fillRect(0,0,w,w);
+      for(let r=6;r<c;r+=3){g.strokeStyle='rgba('+(r%9?'255,255,255,.07':'60,52,40,.05')+')';g.lineWidth=1;g.beginPath();g.arc(c,c,r,0,PI*2);g.stroke();}   // 車削同心紋
+      for(let i=0;i<9000;i++){const a=Math.random()*PI*2,r=Math.sqrt(Math.random())*c;g.fillStyle=Math.random()<.5?'rgba(120,108,90,.10)':'rgba(255,255,255,.12)';g.fillRect(c+Math.cos(a)*r,c+Math.sin(a)*r,1.4,1.4);}
+      g.strokeStyle='rgba(40,36,30,.30)';g.lineWidth=2;g.beginPath();g.arc(c,c,c*0.845,0,PI*2);g.stroke();},true);mat.disc.needsUpdate=true;}
+  const disc=shade(new T.Mesh(new T.CylinderGeometry(R,R,discH,160),[mat.discSide,mat.disc,mat.discSide]));disc.position.y=discH/2;discGroup.add(disc);
+  {const lip=new T.Mesh(new T.TorusGeometry(R-0.0015,0.0016,8,220),mat.trim);lip.rotation.x=PI/2;lip.position.y=discH;discGroup.add(lip);}   /* 轉盤面外緣銅線 */
   for(let i=0;i<72;i++){const a=i/72*PI*2,long=i%6===0,r=R-(long?0.022:0.013);
-    const t=new T.Mesh(new T.BoxGeometry(long?0.03:0.016,0.002,0.003),long?mat.led:mat.tick);t.position.set(Math.cos(a)*r,discH+0.001,Math.sin(a)*r);t.rotation.y=-a;discGroup.add(t);}
+    const t=new T.Mesh(new T.BoxGeometry(long?0.03:0.016,0.002,long?0.003:0.0022),long?mat.trim:mat.tick);t.position.set(Math.cos(a)*r,discH+0.001,Math.sin(a)*r);t.rotation.y=-a;discGroup.add(t);}
   turntable.add(discGroup);
   const s=R*2.2;key.position.set(s*0.7,s*1.7,s*1.2);key.target.position.set(0,0.1,0);rim.position.set(-s,s*.8,-s*1.2);
   const sc=key.shadow.camera;sc.left=sc.bottom=-R*1.5;sc.right=sc.top=R*1.5;sc.near=0.1;sc.far=s*4;sc.updateProjectionMatrix();
@@ -583,7 +592,7 @@ function buildProduct(def,vkey){
   movers=K.movers;lift=0;renderPull();
   anchors=K.anchors;
   labelsEl.innerHTML='';
-  anchors.forEach(a=>{const d=document.createElement('div');d.className='tag';d.innerHTML='<b>'+esc(a.code)+'</b>'+esc(a.name)+(a.tag?'<i>'+esc(a.tag)+'</i>':'');labelsEl.appendChild(d);a.el=d;});
+  anchors.forEach(a=>{const d=document.createElement('div');d.className='tag';d.innerHTML='<b>'+esc(a.code)+'</b><span class="tn">'+esc(a.name)+'</span>'+(a.tag?'<i>'+esc(a.tag)+'</i>':'');d.title=a.name;labelsEl.appendChild(d);a.el=d;});
   dimAnchors.forEach(a=>{const d=document.createElement('div');d.className='dim';d.textContent=a.txt;labelsEl.appendChild(d);a.el=d;});
 }
 function getCss(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
@@ -664,7 +673,7 @@ const target=new T.Vector3();
 const VIEWS={iso:[0.62,1.16],front:[0,1.47],side:[PI/2,1.47],top:[0,0.1]};
 const orbit={th:VIEWS.iso[0],ph:VIEWS.iso[1],r:3,thGoal:VIEWS.iso[0],phGoal:VIEWS.iso[1],rGoal:3,rMin:.5,rMax:20};
 window.__orbit=orbit;window.__view=()=>({scene,target,mat,T,movers});   // test hooks (screenshots)
-function fitRadius(){const w=canvas.clientWidth||1,a=(camera.aspect||1.6)*Math.max(0.4,1-2*viewOff/w),f=Math.tan(camera.fov*PI/360),tight=viewFracH<0.8&&document.documentElement.classList.contains('sheet-open'),need=R_disc*(tight?0.9:1.18);return Math.max(need/(f*viewFracH),need/(f*a))*(tight?1:1.04);}   // small band (phone, panel open): let the disc rim bleed so the unit is larger
+function fitRadius(){const w=canvas.clientWidth||1,a=(camera.aspect||1.6)*Math.max(0.4,1-2*viewOff/w),f=Math.tan(camera.fov*PI/360),phone=w<761,tight=viewFracH<0.8&&document.documentElement.classList.contains('sheet-open'),needH=R_disc*(tight?0.84:phone?0.98:1.18),needW=R_disc*(tight?0.86:phone?0.97:1.18);return Math.max(needH/(f*viewFracH),needW/(f*a))*(tight||phone?1:1.04);}   /* 手機：轉盤貼齊螢幕寬，模型放大 */   // small band (phone, panel open): let the disc rim bleed so the unit is larger
 function placeCamera(){const sp=Math.sin(orbit.ph);camera.position.set(target.x+orbit.r*sp*Math.sin(orbit.th),target.y+orbit.r*Math.cos(orbit.ph),target.z+orbit.r*sp*Math.cos(orbit.th));camera.lookAt(target);}
 const ptrs=new Map();let pinch0=0,r0=0;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.classList.add('dragging');
@@ -854,7 +863,6 @@ function renderHead(id){
   const m=id.match(/^(MD-)(A?)(\d+)(.*)$/)||id.match(/^(MH-)()(D\d+)(.*)$/)||id.match(/^(MDH-)(S?)(\d+)(.*)$/)||id.match(/^(MDF-)()(\d+)(.*)$/);
   $('modelName').innerHTML=m?esc(m[1]+m[2])+'<span>'+esc(m[3])+'</span>'+esc(m[4]):esc(id);
   $('modelName').classList.toggle('long',id.length>10);
-  {const st=document.querySelector('.stage');if(st)st.dataset.wm=m?m[3].replace(/^D/,''):'';}   /* 背景巨型容量／規格數字（大膽版視覺焦點） */
   $('eyebrow').textContent='米多力・'+((def&&def.kind)||'吊隱式風管除濕機');
   const erv=catOf(id)==='erv';
   const ap=catOf(id)==='ap';
@@ -1048,7 +1056,7 @@ function isDark(){const t=document.documentElement.dataset.theme;return t==='dar
 function syncTheme(){
   const glow=getCss('--glow')||'#2fb3b6';mat.led.emissive.set(glow);if(dimGroup)dimGroup.children.forEach(l=>l.material.color.set(glow));
   const dark=isDark();hemi.intensity=dark?.25:.38;renderer.toneMappingExposure=dark?1.0:1.08;
-  mat.plinth.color.set(dark?0x2a3233:0xd9dfe0);mat.disc.color.set(dark?0x394243:0xeef2f2);
+  mat.plinth.color.set(dark?0x1a1c1d:0x2a2d2e).convertSRGBToLinear();mat.disc.color.set(dark?0x8a847a:0xd8d1c4).convertSRGBToLinear();
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
 new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -1063,7 +1071,7 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)ret
   viewOffY=0;viewFracH=1;
   if(!docked&&sheet&&sheet.getBoundingClientRect){const cr=canvas.getBoundingClientRect(),hd=document.querySelector('.head');
     const top=(hd?hd.getBoundingClientRect().bottom:cr.top)-cr.top+6,bot=sheet.getBoundingClientRect().top-cr.top-6;
-    if(bot-top>80){viewOffY=h/2-(top+bot)/2;viewFracH=Math.min(1,(bot-top)/h);}}
+    if(bot-top>80){viewOffY=h/2-(top+bot)/2+(bot-top)*0.08;viewFracH=Math.min(1,(bot-top)/h);}}   /* 轉盤近緣透視較低，整體上移 8% 讓視覺置中 */
   if(camera.setViewOffset){if(viewOff||viewOffY)camera.setViewOffset(w,h,viewOff,viewOffY,w,h);else if(camera.clearViewOffset)camera.clearViewOffset();}
   camera.updateProjectionMatrix();}
 function refit(){resize();const f=fitRadius();orbit.rMax=Math.max(orbit.rMax,f*1.6);orbit.rGoal=Math.max(orbit.rMin,f);}
@@ -1074,6 +1082,7 @@ setPlaying(state.playing);
 if(matchMedia('(min-width: 761px)').matches)sheet.dataset.collapsed='false';
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(current.id&&REG[current.id])buildProduct(REG[current.id],current.v);});
 
+if(labelsEl)labelsEl.addEventListener('click',e=>{const t=e.target.closest('.tag');if(!t)return;const was=t.classList.contains('open');labelsEl.querySelectorAll('.tag.open').forEach(x=>x.classList.remove('open'));if(!was){t.classList.add('open');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('open'),3500);}});   /* 手機：標籤只顯示代號，點一下展開名稱 */
 const v3=new T.Vector3(),n3=new T.Vector3(),toCam=new T.Vector3();
 const place=(el,x,y)=>{el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)';};
 let last=performance.now();
