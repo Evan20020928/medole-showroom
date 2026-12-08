@@ -1058,7 +1058,7 @@ function isDark(){const t=document.documentElement.dataset.theme;return t==='dar
 function syncTheme(){
   const glow=getCss('--glow')||'#2fb3b6';mat.led.emissive.set(glow);if(dimGroup)dimGroup.children.forEach(l=>l.material.color.set(glow));
   const dark=isDark();hemi.intensity=dark?.25:.38;renderer.toneMappingExposure=dark?1.0:1.08;
-  mat.plinth.color.set(dark?0x1a1c1d:0x2a2d2e).convertSRGBToLinear();mat.disc.color.set(dark?0x8a847a:0xd8d1c4).convertSRGBToLinear();
+  mat.plinth.color.set(dark?0x1a1c1d:0x2a2d2e).convertSRGBToLinear();mat.disc.color.set(dark?0x423e38:0x5a554d).convertSRGBToLinear();
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
 new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
