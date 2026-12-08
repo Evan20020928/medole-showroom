@@ -24,7 +24,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
-const camera=new T.PerspectiveCamera(30,1,0.05,200);
+const camera=new T.PerspectiveCamera(30,1,0.05,80);
 (function(){
   const env=new T.Scene();
   const room=new T.Mesh(new T.BoxGeometry(12,6,12),new T.MeshBasicMaterial({color:0x2e3536,side:T.BackSide}));room.position.y=2;env.add(room);
@@ -455,33 +455,6 @@ function buildStage(R){
   const sc=key.shadow.camera;sc.left=sc.bottom=-R*1.5;sc.right=sc.top=R*1.5;sc.near=0.1;sc.far=s*4;sc.updateProjectionMatrix();
 }
 function dispose(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
-/* ---------- 遠景巨型數字：立在轉台後方遠處的描邊大字（3D 平面），隨轉台角度輕微擺動 → 透視變形；低透明度不搶主體 ---------- */
-const wm={mesh:null,c:null,txt:''};
-function wmDraw(txt){
-  if(!wm.mesh){wm.c=document.createElement('canvas');wm.c.width=2048;wm.c.height=1024;const tex=new T.CanvasTexture(wm.c);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
-    wm.mesh=new T.Mesh(new T.PlaneGeometry(2,1),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
-    wm.mesh.renderOrder=-1;wm.mesh.frustumCulled=false;scene.add(wm.mesh);}
-  wm.txt=txt||'';const g=wm.c.getContext('2d'),W=wm.c.width,H=wm.c.height;g.clearRect(0,0,W,H);wm.mesh.visible=!!wm.txt;if(!wm.txt)return;
-  const ink=isDark()?'232,230,225':'23,25,26',ff=(getCss('--f-display')||'Archivo,sans-serif');let fs=1000;
-  g.font='800 '+fs+'px '+ff;try{g.letterSpacing='-50px';}catch(e){}let mt=g.measureText(wm.txt);if(mt.width>W*0.92){fs*=W*0.92/mt.width;g.font='800 '+fs+'px '+ff;mt=g.measureText(wm.txt);}
-  g.textAlign='center';g.textBaseline='alphabetic';const y=H*0.9,asc=mt.actualBoundingBoxAscent||fs*0.72;wm.tf=mt.width/W;wm.gh=asc/H;wm.gc=(y-asc/2)/H;   /* 字寬／字高佔比，供畫面定位 */
-  const fg=g.createLinearGradient(0,H*0.1,0,y);fg.addColorStop(0,'rgba('+ink+',.05)');fg.addColorStop(1,'rgba('+ink+',0)');g.fillStyle=fg;g.fillText(wm.txt,W/2,y);   /* 極淡由上而下漸層填色 */
-  g.lineWidth=4;g.strokeStyle='rgba('+ink+',1)';g.strokeText(wm.txt,W/2,y);   /* 1 條細描邊 */
-  g.globalCompositeOperation='destination-out';const fd=g.createLinearGradient(0,H*0.45,0,H);fd.addColorStop(0,'rgba(0,0,0,0)');fd.addColorStop(1,'rgba(0,0,0,.92)');g.fillStyle=fd;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';   /* 下緣淡出，像沒入地平線 */
-  wm.mesh.material.map.needsUpdate=true;}
-function wmPlace(){const m=wm.mesh;if(!m||!m.visible||!wm.tf)return;
-  /* 以畫面區域定位：字的中心落在轉台正後上方，寬高限制在展示區內；深度推到轉台後方很遠處 */
-  const phone=(canvas.clientWidth||1)<761,cam=camera.position,tanH=Math.tan(camera.fov*PI/360),asp=camera.aspect;
-  const tg=wmV.copy(target).project(camera),gx=tg.x,gy=tg.y+(phone?0.26:0.34);
-  const maxW=phone?1.45:1.1,maxH=phone?0.34:0.72,hN=Math.min(maxH/wm.gh,maxW*asp/(2*wm.tf));
-  const dist=cam.distanceTo(target)+R_disc*14,Hw=hN*dist*tanH;
-  const ray=wmV.set(gx,gy,0.5).unproject(camera).sub(cam).normalize(),fwd=camera.getWorldDirection(wmF);
-  m.position.copy(cam).addScaledVector(ray,dist/Math.max(0.3,ray.dot(fwd)));m.position.y-=(0.5-wm.gc)*Hw;
-  m.scale.set(Hw,Hw,1);   /* 幾何 2:1，等比縮放避免字被拉寬 */m.rotation.set(0,orbit.th+0.32*Math.sin(state.angle),0);   /* 隨轉台角度擺 ±18° → 透視變形 */
-  const ph=orbit.ph,vis=Math.max(0,Math.min(1,(ph-0.42)/0.38))*Math.max(0,Math.min(1,(1.85-ph)/0.3));
-  m.material.opacity=(isDark()?0.07:0.055)*vis;}
-const wmV=new T.Vector3(),wmF=new T.Vector3();
-
 /* ---------- product ---------- */
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
 /* ---------- 維修孔（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
@@ -889,7 +862,7 @@ function renderHead(id){
   const m=id.match(/^(MD-)(A?)(\d+)(.*)$/)||id.match(/^(MH-)()(D\d+)(.*)$/)||id.match(/^(MDH-)(S?)(\d+)(.*)$/)||id.match(/^(MDF-)()(\d+)(.*)$/);
   $('modelName').innerHTML=m?esc(m[1]+m[2])+'<span>'+esc(m[3])+'</span>'+esc(m[4]):esc(id);
   $('modelName').classList.toggle('long',id.length>10);
-  wmDraw(m?(m[3][0]==='D'?String(+m[3].slice(1)*100):m[3]):'');requestAnimationFrame(placeModelBtn);   /* 全熱 D4 → 400（CMH） */
+  requestAnimationFrame(placeModelBtn);
   $('eyebrow').textContent='米多力・'+((def&&def.kind)||'吊隱式風管除濕機');
   const erv=catOf(id)==='erv';
   const ap=catOf(id)==='ap';
@@ -1085,7 +1058,6 @@ function syncTheme(){
   const glow=getCss('--glow')||'#2fb3b6';mat.led.emissive.set(glow);if(dimGroup)dimGroup.children.forEach(l=>l.material.color.set(glow));
   const dark=isDark();hemi.intensity=dark?.25:.38;renderer.toneMappingExposure=dark?1.0:1.08;
   mat.plinth.color.set(dark?0x1a1c1d:0x2a2d2e).convertSRGBToLinear();mat.disc.color.set(dark?0x8a847a:0xd8d1c4).convertSRGBToLinear();
-  if(wm.mesh)wmDraw(wm.txt);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
 new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -1115,7 +1087,7 @@ const boot=fromHash();renderPicker();applySetManifest();select(boot.id,boot.v,tr
 {const ro=new ResizeObserver(()=>{const fit=fitRadius();resize();const nf=fitRadius();orbit.rMax=Math.max(orbit.rMax,nf*1.6);if(Math.abs(orbit.rGoal-fit)/fit<0.35||Math.abs(nf-fit)/fit>0.05)orbit.rGoal=nf;});ro.observe(canvas);if(sheet)ro.observe(sheet);const hd=document.querySelector('.head');if(hd)new ResizeObserver(placeModelBtn).observe(hd);}
 setPlaying(state.playing);
 if(matchMedia('(min-width: 761px)').matches)sheet.dataset.collapsed='false';
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(current.id&&REG[current.id])buildProduct(REG[current.id],current.v);wmDraw(wm.txt);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(current.id&&REG[current.id])buildProduct(REG[current.id],current.v);});
 
 const v3=new T.Vector3(),n3=new T.Vector3(),toCam=new T.Vector3();
 const place=(el,x,y)=>{el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)';};
@@ -1158,7 +1130,7 @@ function frame(now){
     if(svcGroup){svcGroup.visible=svcT>0.005;if(svcGroup.visible)svcGroup.traverse(c=>{if(c.material)c.material.opacity=c.userData.op0*Math.max(0,(e-0.35)/0.65);});}
     product.position.y=discH+0.003+(baseLift+lift+e*svcLift)*MM;}
   const k=Math.min(1,dt*8);orbit.th+=(orbit.thGoal-orbit.th)*k;orbit.ph+=(orbit.phGoal-orbit.ph)*k;orbit.r+=(orbit.rGoal-orbit.r)*k;
-  placeCamera();wmPlace();renderer.render(scene,camera);
+  placeCamera();renderer.render(scene,camera);
   const w=canvas.clientWidth,h=canvas.clientHeight;
   $('roAngle').textContent=Math.round(((-state.angle*180/PI)%360+360)%360)+'°';
   if(product){product.updateMatrixWorld();
