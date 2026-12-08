@@ -613,7 +613,7 @@ function buildProduct(def,vkey){
   movers=K.movers;lift=0;renderPull();
   anchors=K.anchors;
   labelsEl.innerHTML='';
-  anchors.forEach(a=>{const d=document.createElement('div');d.className='tag';d.innerHTML='<b>'+esc(a.code)+'</b><span class="tn">'+esc(a.name)+'</span>'+(a.tag?'<i>'+esc(a.tag)+'</i>':'');d.title=a.name;labelsEl.appendChild(d);a.el=d;});
+  anchors.forEach(a=>{const d=document.createElement('div');d.className='tag';d.innerHTML='<b'+(/^[A-Z]{1,3}\d?$/.test(a.code)?' class="ab"':'')+'>'+esc(a.code)+'</b><span class="tn">'+esc(a.name)+'</span>'+(a.tag?'<i>'+esc(a.tag)+'</i>':'');d.title=a.name;labelsEl.appendChild(d);a.el=d;});
   dimAnchors.forEach(a=>{const d=document.createElement('div');d.className='dim';d.textContent=a.txt;labelsEl.appendChild(d);a.el=d;});
 }
 function getCss(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
@@ -1105,7 +1105,6 @@ setPlaying(state.playing);
 if(matchMedia('(min-width: 761px)').matches)sheet.dataset.collapsed='false';
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(current.id&&REG[current.id])buildProduct(REG[current.id],current.v);wmDraw(wm.txt);});
 
-if(labelsEl)labelsEl.addEventListener('click',e=>{const t=e.target.closest('.tag');if(!t)return;const was=t.classList.contains('open');labelsEl.querySelectorAll('.tag.open').forEach(x=>x.classList.remove('open'));if(!was){t.classList.add('open');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('open'),3500);}});   /* 手機：標籤只顯示代號，點一下展開名稱 */
 const v3=new T.Vector3(),n3=new T.Vector3(),toCam=new T.Vector3();
 const place=(el,x,y)=>{el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)';};
 let last=performance.now();

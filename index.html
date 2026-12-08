@@ -346,10 +346,9 @@ button.primary{background:var(--fg);color:var(--bg)}
   .sheet{gap:0}
   .sheet-toggle{position:relative;z-index:1}
   .sheet[data-collapsed="false"] .sheet-toggle{border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:6px}
-  #labels .tag{pointer-events:auto;padding:4px 6px;gap:5px;background:color-mix(in srgb,var(--panel-solid) 78%,transparent)}
-  #labels .tag .tn,#labels .tag i{display:none}
-  #labels .tag.open{z-index:2}
-  #labels .tag.open .tn,#labels .tag.open i{display:inline}
+  #labels .tag{padding:3px 6px;gap:5px;font-size:11px;color:color-mix(in srgb,var(--fg) 82%,transparent);background:color-mix(in srgb,var(--panel-solid) 46%,transparent);
+    border-color:color-mix(in srgb,var(--fg) 8%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}   /* 手機：完整名稱、半透明底，不遮模型 */
+  #labels .tag b.ab{display:none}   /* SA／RA／CB 等英文代號在手機省略，直接顯示中文名稱 */
 }
 </style>
 </head>
