@@ -6,7 +6,7 @@
   center:{x:536,d:360.7}, footprint:{L:1072,D:740,H:310},
   note:'依原廠三視圖與 DXF 組合圖建模；標註尺寸照圖，其餘依圖面比例量取（誤差約 ±5 mm）。風箱高度圖面未標，依型錄照片比例。',
   variants:{
-    default:'s1-r4',
+    default:'s1-r1',   /* 標配：單出 8"×1・單回 8"×1 */
     supply:[{id:'s1',name:'單出',spec:'8"×1'},{id:'s2',name:'雙出',spec:'6"×2'},{id:'s3',name:'三出',spec:'6"+4"×2'},{id:'s4',name:'四出',spec:'4"×4'}],
     ret:[{id:'r1',name:'單回',spec:'8"×1'},{id:'r2',name:'雙回',spec:'6"×2'},{id:'r3',name:'三回',spec:'6"+4"×2'},{id:'r4',name:'四回',spec:'4"×4'}]
   },
