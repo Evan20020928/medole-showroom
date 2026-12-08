@@ -470,12 +470,12 @@ function wmDraw(txt){
   g.globalCompositeOperation='destination-out';const fd=g.createLinearGradient(0,H*0.45,0,H);fd.addColorStop(0,'rgba(0,0,0,0)');fd.addColorStop(1,'rgba(0,0,0,.92)');g.fillStyle=fd;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';   /* 下緣淡出，像沒入地平線 */
   wm.mesh.material.map.needsUpdate=true;}
 function wmPlace(){const m=wm.mesh;if(!m||!m.visible)return;
-  const R=R_disc,D=R*2.3,h=R*1.9,phone=(canvas.clientWidth||1)<761;
-  const ax=Math.sin(orbit.th),az=Math.cos(orbit.th),rx=Math.cos(orbit.th),rz=-Math.sin(orbit.th),off=R*(phone?0.5:0.8);
-  m.scale.set(h*2,h,1);m.position.set(target.x-ax*D+rx*off,h*0.5-R*0.95,target.z-az*D+rz*off);
+  const R=R_disc,D=R*5.6,h=R*2.4,phone=(canvas.clientWidth||1)<761;
+  const ax=Math.sin(orbit.th),az=Math.cos(orbit.th),rx=Math.cos(orbit.th),rz=-Math.sin(orbit.th),off=R*(phone?0.7:1.3);
+  m.scale.set(h*2,h,1);m.position.set(target.x-ax*D+rx*off,h*0.5-R*1.95,target.z-az*D+rz*off);
   m.rotation.set(0,orbit.th+0.42*Math.sin(state.angle)-0.12,0);   /* 隨轉台角度左右擺 ±24°，形成不同透視 */
   const ph=orbit.ph,vis=Math.max(0,Math.min(1,(ph-0.42)/0.38))*Math.max(0,Math.min(1,(1.85-ph)/0.3));
-  m.material.opacity=(isDark()?0.13:0.11)*vis;}
+  m.material.opacity=(isDark()?0.075:0.06)*vis;}
 
 /* ---------- product ---------- */
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
