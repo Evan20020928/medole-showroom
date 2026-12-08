@@ -100,7 +100,7 @@
     K.tag(0,250,317,[-1,0,0],'CB','控制盒');
 
     /* dimensions */
-    const dFront=Math.max(721.4,sTip),dBack=Math.min(0,rTip),D=Math.round((dFront-dBack)*10)/10;
+    const dFront=Math.max(721.4,sTip),dBack=Math.min(0,rTip),D=Math.round(dFront-dBack);
     K.dim([0,0,dFront],[1072,0,dFront],[0,0,90],'1072');
     K.dim([70,45,189],[1052,45,189],[0,0,-260],'982');
     K.dim([1072,0,dBack],[1072,0,dFront],[90,0,0],String(D));

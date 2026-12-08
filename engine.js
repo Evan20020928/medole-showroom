@@ -556,6 +556,10 @@ function buildProduct(def,vkey){
       update(){const want=this.state==='sus'?'sus':def.finish;if(this._f!==want){this._f=want;SUS_ON[def.id]=want==='sus';applyFinish(want);}return 0;}};
     K.movers.push(mv);}
   springGroup=addSprings(g,K);
+  window.__prodBox=()=>{g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),bb=new T.Box3(),M=new T.Matrix4();
+    g.traverse(o=>{if(!o.isMesh||!o.geometry)return;let p=o;while(p&&p!==g){if(p===dimGroup||p===springGroup||p===svcGroup||!p.visible)return;p=p.parent;}
+      if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(M.multiplyMatrices(inv,o.matrixWorld));bb.union(b);});
+    const sz=bb.getSize(new T.Vector3()).multiply(new T.Vector3(g.scale.x/MM,g.scale.y/MM,g.scale.z/MM));return [Math.round(sz.x),Math.round(sz.z),Math.round(sz.y),'x',Math.round(bb.min.x),Math.round(bb.max.x),'z',Math.round(bb.min.z),Math.round(bb.max.z),'y',Math.round(bb.min.y),Math.round(bb.max.y)];};   /* 測試用：機體外框 mm（本體座標） */
   // dimension lines
   dimGroup=new T.Group();
   const lm=new T.LineBasicMaterial({color:new T.Color(getCss('--glow')||'#2fb3b6'),depthTest:false});
@@ -569,7 +573,7 @@ function buildProduct(def,vkey){
   svcGroup=buildService(g,K,def);svcLift=svcGroup?svcGroup.userData.lift:0;
   baseLift=0;if(springGroup){const sb=new T.Box3().setFromObject(springGroup);baseLift=Math.max(0,-sb.min.y+2);}   /* springs hang below the body → raise the unit so they clear the turntable */
   if(svcGroup)svcLift=Math.max(0,svcLift-baseLift);
-  g.scale.setScalar(MM);g.position.y=discH+0.003;
+  g.scale.setScalar(MM);{const f=CAT_FIT[def.id];if(f)g.scale.set(MM*f[0],MM*f[2],MM*f[1]);}g.position.y=discH+0.003;
   product=g;turntable.add(product);
   /* side pull stops before anything in its path (e.g. the drain head): travel = min(50 %, gap to the nearest obstacle − 3 mm) */
   K.movers.forEach(mv=>{if(!mv.parts)return;let lim=mv.side;   // parts: boxes of the moving filter (frame, panel, tab, strap…)
@@ -586,6 +590,7 @@ function getCss(v){return getComputedStyle(document.documentElement).getProperty
 
 /* ---------- filters that slide out (互動：側拉／下拉約 50%) ---------- */
 let movers=[],lift=0;
+const CAT_FIT={"MD-30LB":[0.99162,0.99576,0.98148],"MD-A40LB":[0.99162,0.99576,0.98148],"MD-35LB-TP":[1.0,0.97802,0.98148],"MD-40LBD":[0.99882,0.99156,0.98413],"MD-70LBD":[0.99882,0.99182,0.98413],"MD-70LBAD":[1.00761,0.9848,0.98413],"MD-70LBDN":[0.99907,1.0,0.98413],"MD-100LB":[0.99907,1.00494,0.98507],"MD-130LB":[1.0,1.0,0.98864],"MD-140LB":[0.99907,1.00331,0.98718],"MD-210LB":[1.0,0.98847,0.98901],"MD-250LB":[1.0,0.98847,0.98901],"MD-300LBD":[1.0,0.99338,0.9901]};   /* 外型總尺寸對齊型錄（L,D,H）：預設組合實測外框 → 型錄 W×D×H，微調縮放（±2%） */
 const SUS_OPT=['MD-40LBD','MD-70LBD','MD-140LB','MD-210LB','MD-250LB','MD-300LBD'],SUS_ON={},FINISH_NAME={ivory:'米白粉體塗裝',white:'米白粉體塗裝',black:'黑色粉體塗裝'};
 /* 三折式 path planner (top view, x–d plane): slide s1 → fold t1 → slide s2 → fold t2, each step as far as it can go (≤ 1/3, 30°, 1/3, 45°)
    without any panel touching an obstacle (drain head, the return box outside its slot band). Panels fold toward −d (away from the unit). */
@@ -850,7 +855,7 @@ function renderHead(id){
   const erv=catOf(id)==='erv';
   const ap=catOf(id)==='ap';
   const vf=catOf(id)==='vf';
-  $('kpis').innerHTML=(vf?[[String(s.cmh).split(/[～／]/).pop(),'CMH','最大風量'],[String(s.w).replace(/～/,'–').split('／').pop(),'W',/AC/.test(s.motor)?'高速功率':'消耗電功率'],[s.speeds,'速',/AC/.test(s.motor)?'AC 交流馬達':'DC 無刷調速']]:ap?[[s.cmh,'CMH','風量'],[s.w,'W','消耗功率'],[s.db,'dB(A)','噪音']]:erv?[[s.cmh,'CMH','風量'],[s.te||'','%','溫度效率'],[s.w?String(s.w):'','W','輸入功率']]:[[s.cap30,'L/日','除濕能力'],[s.cmh,'CMH','風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
+  $('kpis').innerHTML=(vf?[[String(s.cmh).split(/[～／]/).pop(),'CMH','最大風量'],[String(s.w).replace(/～/,'–').split('／').pop(),'W',/AC/.test(s.motor)?'高速功率':'消耗電功率'],[s.speeds,'速',/AC/.test(s.motor)?'AC 交流馬達':'DC 無刷調速']]:ap?[[s.cmh,'CMH','風量'],[s.w,'W','消耗功率'],[s.db,'dB(A)','噪音']]:erv?[[s.cmh,'CMH','風量'],[s.te||'','%','溫度效率'],[s.w?String(s.w):'','W','輸入功率']]:[[s.cap30,'L/日','DB30℃ / RH80%'],[s.cap27,'L/日','DB27℃ / RH60%'],[s.watt,'W','消耗電功率'],[s.cmh,'CMH','風量'],[s.fresh&&s.fresh!=='—'?s.fresh:'','CMH','新風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
     '<button type="button" class="kpi-ef" id="btnEf" aria-expanded="false" aria-controls="efPop"><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+' <i aria-hidden="true">ⓘ</i></span></button>':
     '<div><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+'</span></div>').join('');
   /* 能源因數算法: EF = 除濕能力(27°C/60%, L/日) ÷ 消耗功率(W) × 1000 ÷ 24 */

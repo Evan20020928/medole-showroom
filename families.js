@@ -71,7 +71,7 @@ F.A=function(K,P,v){
   const xL=C.gx0,xR=P.brR,dF=Math.max(sTip,D),dB=Math.min(rTip,0);
   K.dim([xL,0,dF],[xR,0,dF],[0,0,90],String(P.overall.W));
   K.dim([HB.x[0],HB.h,HB.d[0]],[HB.x[1],HB.h,HB.d[0]],[0,0,-(HB.d[0]-dB)-120],String(P.overall.hole));
-  K.dim([xR,0,dB],[xR,0,dF],[90,0,0],String(Math.round(dF-dB)));
+  K.dim([xR,0,dB],[xR,0,dF],[90,0,0],String(P.catD||Math.round(dF-dB)));
   K.dim([0,0,D],[0,H,D],[0,0,120],String(H));
 };
 })();
