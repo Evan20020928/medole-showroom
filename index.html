@@ -329,7 +329,7 @@ button.primary{background:var(--fg);color:var(--bg)}
 .eyebrow{font:600 15px/1.2 var(--f-body);letter-spacing:.2em;height:auto;gap:14px}
 .eyebrow::before{width:40px}
 .model{font-size:clamp(38px,5.2vw,72px);height:calc(clamp(38px,5.2vw,72px) * .95);margin:12px 0 18px}
-.model.long{font-size:clamp(28px,3.7vw,52px);height:calc(clamp(38px,5.2vw,72px) * .95)}
+.model.long{font-size:clamp(38px,5.2vw,72px);height:calc(clamp(38px,5.2vw,72px) * .95)}   /* 長型號與短型號同字級 */
 .modelbtn{padding:9px 14px;border-radius:4px;letter-spacing:.06em;transition:background .18s var(--ease),border-color .18s var(--ease)}
 .modelbtn:hover{background:var(--panel-solid);border-color:var(--fg)}
 @media (min-width:761px){.headbtns{flex-direction:column;align-items:flex-start}.catseg{order:1}.modelbtn{order:2}.installbtn{order:3}}   /* 桌機：切換型號放在類別列下方 */
@@ -339,9 +339,10 @@ button.primary{background:var(--fg);color:var(--bg)}
   .eyebrow{font-size:13px;letter-spacing:.14em;gap:10px}
   .eyebrow::before{width:18px}
   .model{font-size:clamp(32px,9vw,42px);height:calc(clamp(32px,9vw,42px) * .95);margin:10px 0 12px}
-  .model.long{font-size:clamp(24px,6.6vw,32px);height:calc(clamp(32px,9vw,42px) * .95)}
+  .model.long{font-size:clamp(32px,9vw,42px);height:calc(clamp(32px,9vw,42px) * .95)}
   .modelbtn{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));min-height:38px;padding:7px 11px;font-size:13px}
   html.sheet-open .modelbtn{min-height:34px;padding:6px 10px}
+  html.sheet-open .head .model.long{font-size:24px}   /* 面板展開時型號列與按鈕同列，超長型號略縮避免重疊 */
   .sheet{gap:0}
   .sheet-toggle{position:relative;z-index:1}
   .sheet[data-collapsed="false"] .sheet-toggle{border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:6px}
