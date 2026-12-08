@@ -69,11 +69,6 @@ function build(K,id){
   K.box(cb.x0,cb.x1,46,H-6,dF,dF+CBD,m.body2,3);
   [[cb.x0+12,58],[cb.x1-12,58],[cb.x0+12,H-18],[cb.x1-12,H-18]].forEach(([x,h])=>K.screw(x,h,dF+CBD,1,3,m.body));
   [cb.x0+50,cb.x0+90].forEach(x=>K.rod('y',7,x,40,dF+CBD*0.5,10,m.ctrl,16));       // 出線孔
-  {const lw=120,lh=56,lx=cb.x1-20-lw/2,ly=H/2+2;   // 白色標籤：只印型號（其他規格在資訊欄）
-   const t=tex(600,280,(g,W,Hh)=>{g.fillStyle='#f4f5f2';g.fillRect(0,0,W,Hh);
-     g.fillStyle='#132022';g.font='800 '+(id.length>7?104:116)+'px Archivo, "Noto Sans TC", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(id,W/2,Hh/2+4);});
-   t.wrapS=t.wrapT=TH.ClampToEdgeWrapping;
-   K.box(lx-lw/2,lx+lw/2,ly-lh/2,ly+lh/2,dF+CBD,dF+CBD+0.5,m.label);K.decal(lx,ly,dF+CBD+0.8,lw-2,lh-2,'z+',t);}
   K.tag((cb.x0+cb.x1)/2,H+24,dF+CBD,[0,0,1],'CB','電器盒');
 
   /* ---------- 濾網門（螺絲固定，可拆）＋五道濾網 ---------- */

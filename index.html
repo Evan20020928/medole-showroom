@@ -342,7 +342,10 @@ button.primary{background:var(--fg);color:var(--bg)}
   .model.long{font-size:clamp(32px,9vw,42px);height:calc(clamp(32px,9vw,42px) * .95)}
   .modelbtn{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));min-height:38px;padding:7px 11px;font-size:13px}
   html.sheet-open .modelbtn{min-height:34px;padding:6px 10px}
-  html.sheet-open .head .model.long{font-size:24px}   /* 面板展開時型號列與按鈕同列，超長型號略縮避免重疊 */
+  html.sheet-open .head .model.long{font-size:24px}
+}
+@media (max-width:375px){   /* 小螢幕手機：KPI 欄距收窄，第二列右側保留給「切換型號」 */
+  .kpis>div,.kpis>.kpi-ef{padding:0 6px 0 6px}.kpis span{letter-spacing:0}.modelbtn{padding:7px 9px;letter-spacing:0}   /* 面板展開時型號列與按鈕同列，超長型號略縮避免重疊 */
   .sheet{gap:0}
   .sheet-toggle{position:relative;z-index:1}
   .sheet[data-collapsed="false"] .sheet-toggle{border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:6px}
