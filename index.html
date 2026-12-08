@@ -290,7 +290,42 @@ button.ghost{border-color:var(--line);background:var(--panel)}
 .dim{border-radius:2px;padding:2px 5px;font-size:11px;font-weight:400}
 .pk-sw{border-radius:2px}.pk-n{border-radius:2px}
 @media (max-width:760px){.kpis>div,.kpis>.kpi-ef{padding:0 10px 0 8px}.kpis b{font-size:17px}.kpis b small{font-size:11px}.kpis span{letter-spacing:.04em}.eyebrow::before{width:14px}}
+.kwhpop .kwh-row{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--muted)}
+.kwhpop .kwh-row span{width:56px;flex:none}
+.kwhpop .kwh-row button{padding:5px 8px;border:1px solid var(--line);font-size:12px}
+.kwhpop .kwh-row button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.kwhpop input{width:64px;font:500 13px/1 var(--f-mono);padding:5px 6px;border:1px solid var(--line);border-radius:3px;background:var(--panel-solid);color:var(--fg)}
+.kwhpop .kwh-out{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:12px 0 2px;border-top:1px solid var(--line)}
+.kwhpop .kwh-out div{padding:8px 8px 0 0}
+.kwhpop .kwh-out dt{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.kwhpop .kwh-out dd{margin:4px 0 0;font:500 15px/1.1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== /bolder：放大標題與留白對比、背景巨型數字、墨黑＋石油藍＋朱橙訊號色撞擊 ===== */
+:root{--signal:#d0532a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--signal:#ff7a4d}}
+:root[data-theme="dark"]{--signal:#ff7a4d}
+.stage::before{content:attr(data-wm);position:absolute;right:max(340px,24vw);bottom:-4vw;z-index:-1;pointer-events:none;
+  font:800 clamp(220px,34vw,560px)/.8 var(--f-display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.4px rgba(23,25,26,.15);user-select:none}
+.head{max-width:min(620px,calc(100% - 32px))}
+.eyebrow{letter-spacing:.28em;color:var(--fg)}
+.eyebrow::before{width:36px;height:2px;background:var(--signal);opacity:1}
+.model{font-size:clamp(44px,7.6vw,96px);height:calc(clamp(44px,7.6vw,96px) * .95);letter-spacing:-.05em;margin:14px 0 22px}
+.model.long{font-size:clamp(30px,4.3vw,60px);height:calc(clamp(44px,7.6vw,96px) * .95)}
+.model span{color:var(--accent);position:relative}
+.model span::after{content:"";position:absolute;left:.04em;right:.06em;bottom:-.1em;height:.07em;background:var(--signal)}
+.kpis b{font-size:24px}
+.kpis{height:96px}
+.efpop{position:absolute;z-index:6;margin-top:6px;width:min(360px,calc(100vw - 32px));box-shadow:0 18px 40px -16px rgba(23,25,26,.35)}   /* 彈窗疊在上方，不推動下方按鈕 */
+.kpis>div:first-child,.kpis>.kpi-ef:first-child{border-left:2px solid var(--fg)}
+.catseg button[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--signal)}
+.sheet h2{color:var(--fg)}
+.sheet h2::before{content:"";display:inline-block;width:8px;height:8px;background:var(--signal);margin-right:8px;vertical-align:0}
+button.primary{background:var(--fg);color:var(--bg)}
+@media (max-width:760px){.stage::before{right:-4vw;bottom:auto;top:34vh;font-size:62vw;-webkit-text-stroke-width:1px}
+  .model{font-size:clamp(40px,11.5vw,58px);height:calc(clamp(40px,11.5vw,58px) * .95);margin:10px 0 14px}
+  .model.long{font-size:clamp(28px,7.6vw,40px);height:calc(clamp(40px,11.5vw,58px) * .95)}.kpis b{font-size:18px}.kpis{height:80px}}
+@media (max-width:760px){html.sheet-open .head .model{font-size:28px;height:28px;margin:6px 0 8px}}
+
 </style>
 </head>
 <body>
@@ -306,6 +341,7 @@ button.ghost{border-color:var(--line);background:var(--panel)}
     <h1 class="model" id="modelName">MD</h1>
     <div class="kpis" id="kpis"></div>
     <div class="efpop" id="efPop" hidden role="dialog" aria-label="能源因數算法"></div>
+    <div class="efpop kwhpop" id="kwhPop" hidden role="dialog" aria-label="用電度數換算"></div>
     <div class="headbtns">
       <button type="button" class="modelbtn" id="modelBtn" hidden aria-haspopup="dialog" aria-controls="picker">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor"/></svg>
