@@ -24,7 +24,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
-const camera=new T.PerspectiveCamera(30,1,0.05,80);
+const camera=new T.PerspectiveCamera(30,1,0.05,200);
 (function(){
   const env=new T.Scene();
   const room=new T.Mesh(new T.BoxGeometry(12,6,12),new T.MeshBasicMaterial({color:0x2e3536,side:T.BackSide}));room.position.y=2;env.add(room);
@@ -463,19 +463,24 @@ function wmDraw(txt){
     wm.mesh.renderOrder=-1;wm.mesh.frustumCulled=false;scene.add(wm.mesh);}
   wm.txt=txt||'';const g=wm.c.getContext('2d'),W=wm.c.width,H=wm.c.height;g.clearRect(0,0,W,H);wm.mesh.visible=!!wm.txt;if(!wm.txt)return;
   const ink=isDark()?'232,230,225':'23,25,26',ff=(getCss('--f-display')||'Archivo,sans-serif');let fs=1000;
-  g.font='800 '+fs+'px '+ff;try{g.letterSpacing='-50px';}catch(e){}const tw=g.measureText(wm.txt).width;if(tw>W*0.96){fs*=W*0.96/tw;g.font='800 '+fs+'px '+ff;}
-  g.textAlign='center';g.textBaseline='alphabetic';const y=H*0.9;
+  g.font='800 '+fs+'px '+ff;try{g.letterSpacing='-50px';}catch(e){}let mt=g.measureText(wm.txt);if(mt.width>W*0.92){fs*=W*0.92/mt.width;g.font='800 '+fs+'px '+ff;mt=g.measureText(wm.txt);}
+  g.textAlign='center';g.textBaseline='alphabetic';const y=H*0.9,asc=mt.actualBoundingBoxAscent||fs*0.72;wm.tf=mt.width/W;wm.gh=asc/H;wm.gc=(y-asc/2)/H;   /* 字寬／字高佔比，供畫面定位 */
   const fg=g.createLinearGradient(0,H*0.1,0,y);fg.addColorStop(0,'rgba('+ink+',.05)');fg.addColorStop(1,'rgba('+ink+',0)');g.fillStyle=fg;g.fillText(wm.txt,W/2,y);   /* 極淡由上而下漸層填色 */
   g.lineWidth=4;g.strokeStyle='rgba('+ink+',1)';g.strokeText(wm.txt,W/2,y);   /* 1 條細描邊 */
   g.globalCompositeOperation='destination-out';const fd=g.createLinearGradient(0,H*0.45,0,H);fd.addColorStop(0,'rgba(0,0,0,0)');fd.addColorStop(1,'rgba(0,0,0,.92)');g.fillStyle=fd;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';   /* 下緣淡出，像沒入地平線 */
   wm.mesh.material.map.needsUpdate=true;}
-function wmPlace(){const m=wm.mesh;if(!m||!m.visible)return;
-  const R=R_disc,D=R*5.6,h=R*2.4,phone=(canvas.clientWidth||1)<761;
-  const ax=Math.sin(orbit.th),az=Math.cos(orbit.th),rx=Math.cos(orbit.th),rz=-Math.sin(orbit.th),off=R*(phone?0.7:1.3);
-  m.scale.set(h*2,h,1);m.position.set(target.x-ax*D+rx*off,h*0.5-R*1.95,target.z-az*D+rz*off);
-  m.rotation.set(0,orbit.th+0.42*Math.sin(state.angle)-0.12,0);   /* 隨轉台角度左右擺 ±24°，形成不同透視 */
+function wmPlace(){const m=wm.mesh;if(!m||!m.visible||!wm.tf)return;
+  /* 以畫面區域定位：字的中心落在轉台正後上方，寬高限制在展示區內；深度推到轉台後方很遠處 */
+  const phone=(canvas.clientWidth||1)<761,cam=camera.position,tanH=Math.tan(camera.fov*PI/360),asp=camera.aspect;
+  const tg=wmV.copy(target).project(camera),gx=tg.x,gy=tg.y+(phone?0.26:0.34);
+  const maxW=phone?1.45:1.1,maxH=phone?0.34:0.72,hN=Math.min(maxH/wm.gh,maxW*asp/(2*wm.tf));
+  const dist=cam.distanceTo(target)+R_disc*14,Hw=hN*dist*tanH;
+  const ray=wmV.set(gx,gy,0.5).unproject(camera).sub(cam).normalize(),fwd=camera.getWorldDirection(wmF);
+  m.position.copy(cam).addScaledVector(ray,dist/Math.max(0.3,ray.dot(fwd)));m.position.y-=(0.5-wm.gc)*Hw;
+  m.scale.set(Hw,Hw,1);   /* 幾何 2:1，等比縮放避免字被拉寬 */m.rotation.set(0,orbit.th+0.32*Math.sin(state.angle),0);   /* 隨轉台角度擺 ±18° → 透視變形 */
   const ph=orbit.ph,vis=Math.max(0,Math.min(1,(ph-0.42)/0.38))*Math.max(0,Math.min(1,(1.85-ph)/0.3));
-  m.material.opacity=(isDark()?0.075:0.06)*vis;}
+  m.material.opacity=(isDark()?0.07:0.055)*vis;}
+const wmV=new T.Vector3(),wmF=new T.Vector3();
 
 /* ---------- product ---------- */
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
@@ -884,12 +889,13 @@ function renderHead(id){
   const m=id.match(/^(MD-)(A?)(\d+)(.*)$/)||id.match(/^(MH-)()(D\d+)(.*)$/)||id.match(/^(MDH-)(S?)(\d+)(.*)$/)||id.match(/^(MDF-)()(\d+)(.*)$/);
   $('modelName').innerHTML=m?esc(m[1]+m[2])+'<span>'+esc(m[3])+'</span>'+esc(m[4]):esc(id);
   $('modelName').classList.toggle('long',id.length>10);
-  wmDraw(m?m[3].replace(/^D/,''):'');
+  wmDraw(m?(m[3][0]==='D'?String(+m[3].slice(1)*100):m[3]):'');requestAnimationFrame(placeModelBtn);   /* 全熱 D4 → 400（CMH） */
   $('eyebrow').textContent='米多力・'+((def&&def.kind)||'吊隱式風管除濕機');
   const erv=catOf(id)==='erv';
   const ap=catOf(id)==='ap';
   const vf=catOf(id)==='vf';
-  $('kpis').innerHTML=(vf?[[String(s.cmh).split(/[～／]/).pop(),'CMH','最大風量'],[String(s.w).replace(/～/,'–').split('／').pop(),'W',/AC/.test(s.motor)?'高速功率':'消耗電功率','kwh'],[s.speeds,'速',/AC/.test(s.motor)?'AC 交流馬達':'DC 無刷調速']]:ap?[[s.cmh,'CMH','風量'],[s.w,'W','消耗功率','kwh'],[s.db,'dB(A)','噪音']]:erv?[[s.cmh,'CMH','風量'],[s.te||'','%','溫度效率'],[s.w?String(s.w):'','W','輸入功率','kwh']]:[[s.cap30,'L/日','DB30℃ / RH80%'],[s.cap27,'L/日','DB27℃ / RH60%'],[s.watt,'W','消耗電功率','kwh'],[s.cmh,'CMH','風量'],[s.fresh&&s.fresh!=='—'?s.fresh:'','CMH','新風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
+  const PH=matchMedia('(max-width: 760px)').matches;   /* 手機：新風量併入風量，第二列右側留給「切換型號」 */
+  $('kpis').innerHTML=(vf?[[String(s.cmh).split(/[～／]/).pop(),'CMH','最大風量'],[String(s.w).replace(/～/,'–').split('／').pop(),'W',/AC/.test(s.motor)?'高速功率':'消耗電功率','kwh'],[s.speeds,'速',/AC/.test(s.motor)?'AC 交流馬達':'DC 無刷調速']]:ap?[[s.cmh,'CMH','風量'],[s.w,'W','消耗功率','kwh'],[s.db,'dB(A)','噪音']]:erv?[[s.cmh,'CMH','風量'],[s.te||'','%','溫度效率'],[s.w?String(s.w):'','W','輸入功率','kwh']]:[[s.cap30,'L/日','DB30℃ / RH80%'],[s.cap27,'L/日','DB27℃ / RH60%'],[s.watt,'W','消耗電功率','kwh'],[s.cmh,'CMH',PH&&s.fresh&&s.fresh!=='—'?'風量・新風 '+s.fresh:'風量'],[!PH&&s.fresh&&s.fresh!=='—'?s.fresh:'','CMH','新風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
     '<button type="button" class="kpi-ef" id="'+(k[3]==='kwh'?'btnKwh':'btnEf')+'" aria-expanded="false" aria-controls="'+(k[3]==='kwh'?'kwhPop':'efPop')+'"><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+' <i aria-hidden="true">ⓘ</i></span></button>':
     '<div><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+'</span></div>').join('');
   /* 能源因數算法: EF = 除濕能力(27°C/60%, L/日) ÷ 消耗功率(W) × 1000 ÷ 24 */
@@ -1096,11 +1102,17 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)ret
     const top=(hd?hd.getBoundingClientRect().bottom:cr.top)-cr.top+6,bot=sheet.getBoundingClientRect().top-cr.top-6;
     if(bot-top>80){viewOffY=h/2-(top+bot)/2+(bot-top)*0.08;viewFracH=Math.min(1,(bot-top)/h);}}   /* 轉盤近緣透視較低，整體上移 8% 讓視覺置中 */
   if(camera.setViewOffset){if(viewOff||viewOffY)camera.setViewOffset(w,h,viewOff,viewOffY,w,h);else if(camera.clearViewOffset)camera.clearViewOffset();}
-  camera.updateProjectionMatrix();}
+  camera.updateProjectionMatrix();placeModelBtn();}
+function placeModelBtn(){const b=$('modelBtn');if(!b)return;   /* 手機：切換型號放在 KPI 第二列右側空位；面板展開（KPI 隱藏）時改對齊型號列 */
+  if(!matchMedia('(max-width: 760px)').matches){b.style.top='';return;}
+  const k=$('kpis'),mn=$('modelName'),bh=b.offsetHeight||38;let top=null;
+  if(k&&k.offsetParent&&k.firstElementChild){const kr=k.getBoundingClientRect(),ch=k.firstElementChild.offsetHeight,gap=parseFloat(getComputedStyle(k).rowGap)||12;top=kr.top+ch+gap+(ch-bh)/2;}
+  else if(mn){const r=mn.getBoundingClientRect();top=r.top+(r.height-bh)/2;}
+  if(top!=null)b.style.top=Math.round(top)+'px';}
 function refit(){resize();const f=fitRadius();orbit.rMax=Math.max(orbit.rMax,f*1.6);orbit.rGoal=Math.max(orbit.rMin,f);}
 resize();
 const boot=fromHash();renderPicker();applySetManifest();select(boot.id,boot.v,true);orbit.r=orbit.rGoal=fitRadius();
-{const ro=new ResizeObserver(()=>{const fit=fitRadius();resize();const nf=fitRadius();orbit.rMax=Math.max(orbit.rMax,nf*1.6);if(Math.abs(orbit.rGoal-fit)/fit<0.35||Math.abs(nf-fit)/fit>0.05)orbit.rGoal=nf;});ro.observe(canvas);if(sheet)ro.observe(sheet);}
+{const ro=new ResizeObserver(()=>{const fit=fitRadius();resize();const nf=fitRadius();orbit.rMax=Math.max(orbit.rMax,nf*1.6);if(Math.abs(orbit.rGoal-fit)/fit<0.35||Math.abs(nf-fit)/fit>0.05)orbit.rGoal=nf;});ro.observe(canvas);if(sheet)ro.observe(sheet);const hd=document.querySelector('.head');if(hd)new ResizeObserver(placeModelBtn).observe(hd);}
 setPlaying(state.playing);
 if(matchMedia('(min-width: 761px)').matches)sheet.dataset.collapsed='false';
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(current.id&&REG[current.id])buildProduct(REG[current.id],current.v);wmDraw(wm.txt);});
