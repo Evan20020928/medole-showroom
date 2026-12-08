@@ -908,11 +908,12 @@ const SIZE=[['小型 30–70 L/日','小型 30–70 L',id=>capOf(id)<=70],['中�
 const GROUPS=SIZE.map(g=>[g[0],id=>catOf(id)==='dh'&&g[2](id)]).concat([['全熱交換器 DC-PM2.5 過濾系列',id=>catOf(id)==='erv'],['空氣清淨機・吊隱式風管清淨機',id=>catOf(id)==='ap'],['強力遠程渦流扇',id=>catOf(id)==='vf']]);
 const PRESETS=SIZE.map(g=>[g[1],g[2]]).concat([['全熱交換器',id=>catOf(id)==='erv'],['空氣清淨機',id=>catOf(id)==='ap'],['渦流扇',id=>catOf(id)==='vf'],['全選',()=>true],['清除',()=>false]]);
 let curCat='dh';const lastOfCat={};
+const CAT_DEFAULT={vf:'MDF-1200DCM2'};   /* 各類別首次點選時的預設機型 */
 function renderCats(){const el=$('catSeg');if(!el||!MULTI)return;const pool=POOL(),avail=CATS.filter(c=>pool.some(id=>catOf(id)===c.id));
   el.hidden=avail.length<2||SOLO;
   el.innerHTML=avail.map(c=>'<button type="button" data-cat="'+c.id+'" aria-pressed="'+(c.id===curCat?'true':'false')+'">'+esc(c.name)+'</button>').join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;if(c===curCat)return;
-    const pick=(lastOfCat[c]&&pool.indexOf(lastOfCat[c])>=0)?lastOfCat[c]:pool.find(id=>catOf(id)===c);if(pick)select(pick,null,true);});}
+    const pick=(lastOfCat[c]&&pool.indexOf(lastOfCat[c])>=0)?lastOfCat[c]:(CAT_DEFAULT[c]&&pool.indexOf(CAT_DEFAULT[c])>=0)?CAT_DEFAULT[c]:pool.find(id=>catOf(id)===c);if(pick)select(pick,null,true);});}
 const ALL_TOKEN=()=>encSet(CFG.models);
 let picking=null;   // Set of model ids while building a limited share link
 function renderPicker(){
