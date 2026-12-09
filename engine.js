@@ -569,9 +569,10 @@ function buildProduct(def,vkey){
   plates.length=0;
   const g=new T.Group();const K=makeKit(g,def.center);
   K.id=def.id;def.build(K,parseVariant(def,vkey));
-  if(SUS_OPT.includes(def.id)){   /* 除濕機選配 SUS304 不鏽鋼機體：互動最下方切換機殼材質 */
+  if(SUS_OPT.includes(def.id)){   /* 選配 SUS304 不鏽鋼機體（除濕機、清淨機）：互動最下方切換機殼材質 */
     const mv={kind:'custom',name:'機體材質',noView:true,wide:true,labels:[['in','標配','鍍鋅鋼板・'+(def.finish==='black'?'黑色':'米白')],['sus','選配','不鏽鋼機殼']],state:SUS_ON[def.id]?'sus':null,
-      update(){const want=this.state==='sus'?'sus':def.finish;if(this._f!==want){this._f=want;SUS_ON[def.id]=want==='sus';applyFinish(want);}return 0;}};
+      update(){const want=this.state==='sus'?'sus':def.finish;if(this._f!==want){this._f=want;SUS_ON[def.id]=want==='sus';applyFinish(want);
+        g.traverse(o=>{const k=o.userData&&o.userData.finKey,sm=k&&mat[k],d=o.material;if(!sm||d===sm)return;d.color.copy(sm.color);d.metalness=sm.metalness;d.roughness=sm.roughness;d.map=sm.map;d.roughnessMap=sm.roughnessMap;d.envMap=sm.envMap;d.envMapIntensity=sm.envMapIntensity;d.needsUpdate=true;});}return 0;}};   /* 複製出來的材質（如清淨機維修門）一起換 */
     K.movers.push(mv);}
   springGroup=addSprings(g,K);
   window.__prodBox=()=>{g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),bb=new T.Box3(),M=new T.Matrix4();
@@ -609,7 +610,8 @@ function getCss(v){return getComputedStyle(document.documentElement).getProperty
 /* ---------- filters that slide out (互動：側拉／下拉約 50%) ---------- */
 let movers=[],lift=0;
 const CAT_FIT={"MD-30LB":[0.99162,0.99576,0.98148],"MD-A40LB":[0.99162,0.99576,0.98148],"MD-35LB-TP":[1.0,0.97802,0.98148],"MD-40LBD":[0.99882,0.99156,0.98413],"MD-70LBD":[0.99882,0.99182,0.98413],"MD-70LBAD":[1.00761,0.9848,0.98413],"MD-70LBDN":[0.99907,1.0,0.98413],"MD-100LB":[0.99907,1.00494,0.98507],"MD-130LB":[1.0,1.0,0.98864],"MD-140LB":[0.99907,1.00331,0.98718],"MD-210LB":[1.0,0.98847,0.98901],"MD-250LB":[1.0,0.98847,0.98901],"MD-300LBD":[1.0,0.99338,0.9901]};   /* 外型總尺寸對齊型錄（L,D,H）：預設組合實測外框 → 型錄 W×D×H，微調縮放（±2%） */
-const SUS_OPT=['MD-40LBD','MD-70LBD','MD-140LB','MD-210LB','MD-250LB','MD-300LBD'],SUS_ON={},FINISH_NAME={ivory:'米白粉體塗裝',white:'米白粉體塗裝',black:'黑色粉體塗裝'};
+const SUS_OPT=['MD-40LBD','MD-70LBD','MD-140LB','MD-210LB','MD-250LB','MD-300LBD','MDH-350'],PICK_HIDE=['MDH-S350'],   /* 清淨機不鏽鋼改為 MDH-350 的「機體材質」選配按鈕；MDH-S350 保留註冊（舊分享連結仍可開），但不列在型號選單 */
+  SUS_ON={},FINISH_NAME={ivory:'米白粉體塗裝',white:'米白粉體塗裝',black:'黑色粉體塗裝'};
 /* 三折式 path planner (top view, x–d plane): slide s1 → fold t1 → slide s2 → fold t2, each step as far as it can go (≤ 1/3, 30°, 1/3, 45°)
    without any panel touching an obstacle (drain head, the return box outside its slot band). Panels fold toward −d (away from the unit). */
 function planFold(f,obs){
@@ -963,13 +965,13 @@ function renderCats(){const el=$('catSeg');if(!el||!MULTI)return;const pool=POOL
   el.hidden=avail.length<2||SOLO;
   el.innerHTML=avail.map(c=>'<button type="button" data-cat="'+c.id+'" aria-pressed="'+(c.id===curCat?'true':'false')+'">'+esc(c.name)+'</button>').join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;if(c===curCat)return;
-    const pick=(lastOfCat[c]&&pool.indexOf(lastOfCat[c])>=0)?lastOfCat[c]:(CAT_DEFAULT[c]&&pool.indexOf(CAT_DEFAULT[c])>=0)?CAT_DEFAULT[c]:pool.find(id=>catOf(id)===c);if(pick)select(pick,null,true);});}
+    const pick=(lastOfCat[c]&&pool.indexOf(lastOfCat[c])>=0)?lastOfCat[c]:(CAT_DEFAULT[c]&&pool.indexOf(CAT_DEFAULT[c])>=0)?CAT_DEFAULT[c]:pool.find(id=>catOf(id)===c&&!PICK_HIDE.includes(id))||pool.find(id=>catOf(id)===c);if(pick)select(pick,null,true);});}
 const ALL_TOKEN=()=>encSet(CFG.models);
 let picking=null;   // Set of model ids while building a limited share link
 function renderPicker(){
   if(!MULTI)return;
   const pool=POOL();
-  const show=picking?pool:pool.filter(id=>catOf(id)===curCat);
+  const show=(picking?pool:pool.filter(id=>catOf(id)===curCat)).filter(id=>!PICK_HIDE.includes(id)||id===current.id);
   $('pickerList').innerHTML=GROUPS.map(([title,fn])=>{const items=show.filter(fn);if(!items.length)return '';
     return '<li class="pk-group"><h3>'+esc(title)+'</h3><ul>'+items.map(id=>{const s=DATA.specs[id]||{},def=REG[id];
       const n=def?(def.variants&&!def.variants.fixed?variantKeys(def).length+' 種組合':'標配'):'建模中';

@@ -91,7 +91,7 @@ function build(K,id){
     const sh=new TH.Mesh(new TH.CylinderGeometry(2,1.3,13,14),m.steel);sh.rotation.x=Math.PI/2;sh.position.z=-6.5;sh.userData.shank=1;sg.add(sh);
     for(let k=0;k<7;k++){const th=new TH.Mesh(new TH.TorusGeometry(1.95-k*0.07,0.3,6,16),m.steel);th.position.z=-1.2-k*1.6;th.userData.shank=1;sg.add(th);}
     door.add(sg);screws.push(sg);});
-  door.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData.op=o.material.opacity;o.userData.tr=o.material.transparent;}});
+  door.traverse(o=>{if(o.isMesh){const src=o.material;o.material=src.clone();if(src===m.body||src===m.body2)o.userData.finKey=src===m.body?'body':'body2';o.userData.op=o.material.opacity;o.userData.tr=o.material.transparent;}});   /* finKey：切換機體材質時同步門板 */
   const doorMv={kind:'door',name:'維修門（手轉旋鈕）',g:door,screws,view:0.3,labels:[['in','裝回','鎖上旋鈕'],['side','卸下','轉開旋鈕・握把手取下']]};
 
   /* five filters: vertical plates across the airflow, sliding out through the door (+d) */
