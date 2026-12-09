@@ -104,10 +104,11 @@ F.filterSet=function(K,o){
   /* three equal hinged panels; panel(xa,xb,lead) builds one panel; hinges are vertical lines at d=dm; panels fold away from the unit */
   function trifold(x0,x1,dm,panel,knuckles,geo){
     const s3=(x1-x0)/3,xa=x0+s3,xb=x0+2*s3;let p1,p2;
-    const g=K.group(()=>{K.group(()=>panel(xb,x1,false));p2=K.group(()=>panel(xa,xb,false));p1=K.group(()=>panel(x0,xa,true));if(knuckles)knuckles(xa,xb);});
+    let kA=null;const g=K.group(()=>{K.group(()=>panel(xb,x1,false));p2=K.group(()=>panel(xa,xb,false));p1=K.group(()=>panel(x0,xa,true));if(knuckles){K.group(()=>knuckles(xb));kA=K.group(()=>knuckles(xa));}});
     const h2=new T3.Group(),h1=new T3.Group();
     h2.position.set(K.cx(xb),0,K.cz(dm));g.add(h2);h2.add(p2);p2.position.set(-K.cx(xb),0,-K.cz(dm));
     h1.position.set(K.cx(xa)-K.cx(xb),0,0);h2.add(h1);h1.add(p1);p1.position.set(-K.cx(xa),0,-K.cz(dm));
+    if(kA){h1.add(kA);kA.position.set(-K.cx(xa),0,-K.cz(dm));}   /* xa 鉸鏈銷跟著折疊轉動（原本留在原地，抽出時會浮在機體外） */
     return {g,side:2*s3,fold:Object.assign({step:s3,a1:Math.PI/6,a2:Math.PI/4,h1,h2,x0,dm},geo)};}
   if(!o.inBox)R.rails.forEach(r=>{const ref=r.ref==='top'?o.h1:o.h0;K.box(o.x0+r.x[0],o.x1+r.x[1],ref+r.z[0],ref+r.z[1],D(r.y[1]),D(r.y[0]),m.body2);tip=Math.min(tip,D(r.y[1]));});
   let dMin=1e9,dMax=-1e9;
@@ -124,7 +125,7 @@ F.filterSet=function(K,o){
   const straps=()=>R.rings.forEach(g=>{if(g.side==='x')K.strapLoop({axis:'x',at:o.x0,c:o.h0+g.zc*Hh,d:dm,out:g.out,inn:g.in,width:g.size,a:la,wf});});
   const frame=(xa,xb)=>K.filterFrame(xa,xb,o.h0,o.h1,D(f.y[1]),D(f.y[0]),f.border,f.r,R.mesh);
   if(o.fold3){const tf=trifold(o.x0,o.x1,dm,(xa,xb,lead)=>{frame(xa,xb);if(lead)straps();},
-      (xa,xb)=>[xa,xb].forEach(x=>[0.2,0.8].forEach(q=>K.rod('y',K.FRAME_ROD+0.6,x,o.h0+q*Hh,dm,16,m.inox,12))),   // hinge knuckles
+      x=>[0.2,0.8].forEach(q=>K.rod('y',K.FRAME_ROD+0.6,x,o.h0+q*Hh,dm,16,m.inox,12)),   // hinge knuckles (one hinge line per call)
       {out:Math.max(0,...R.rings.filter(g=>g.side==='x').map(g=>g.out)),ht:ld,y0:o.h0,y1:o.h1});
     list.unshift({name:'初效濾網（三折式）',g:tf.g,side:tf.side,fold:tf.fold,hMin:o.h0});}
   else{const pg=K.group(()=>{frame(o.x0,o.x1);straps();});
