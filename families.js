@@ -101,6 +101,7 @@ F.FILTER_RULES={"30":{"frame":{"y":[16.19999999999999,19.80000000000001],"border
 F.filterSet=function(K,o){
   const R=F.FILTER_RULES[o.src||'70'],m=K.mat,D=y=>o.back-y,W=o.x1-o.x0,Hh=o.h1-o.h0,T3=window.THREE;let tip=o.back;
   const list=[];   // movers, in UI order
+  if(!o.inBox)K.coilPanel(o.x0+2,o.x1-2,o.h0+2,o.h1-2,D(0.9),D(0.1));   /* 濾網後方：蒸發器冷排鰭片（原本透出機殼色） */
   /* three equal hinged panels; panel(xa,xb,lead) builds one panel; hinges are vertical lines at d=dm; panels fold away from the unit */
   function trifold(x0,x1,dm,panel,knuckles,geo){
     const s3=(x1-x0)/3,xa=x0+s3,xb=x0+2*s3;let p1,p2;

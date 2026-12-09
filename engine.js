@@ -57,6 +57,12 @@ const pleatTex=canvasTex(32,32,(g,w,h)=>{g.fillStyle='#1b1d20';g.fillRect(0,0,w,
   const zig=(y,c,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(0,y+6);g.lineTo(w/2,y-6);g.lineTo(w,y+6);g.stroke();};
   zig(10,'#4a4e55',5);zig(26,'#4a4e55',5);zig(12,'#2c2f34',2);zig(28,'#2c2f34',2);});
 pleatTex.wrapS=pleatTex.wrapT=T.RepeatWrapping;
+/* 蒸發器冷排鰭片（從回風面看進去）：深色底＋直向鋁鰭片（4 mm 間距、低對比避免轉動時閃爍）＋銅管列暗帶；一格 = 32 mm × 25 mm */
+const finTex=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#16181a';g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=8){g.fillStyle='#4b5157';g.fillRect(x+2,0,3,h);g.fillStyle='#646b71';g.fillRect(x+3,0,1,h);}
+  const band=g.createLinearGradient(0,0,0,h);band.addColorStop(0,'rgba(0,0,0,0)');band.addColorStop(.5,'rgba(0,0,0,.22)');band.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=band;g.fillRect(0,0,w,h);});
+finTex.wrapS=finTex.wrapT=T.RepeatWrapping;
 function texClone(base,rx,ry){const m=base.clone?base.clone():base;if(base.map&&base.map.clone){m.map=base.map.clone();m.map.needsUpdate=true;}if(m.map&&m.map.repeat)m.map.repeat.set(rx,ry);return m;}
 /* ---------- materials ---------- */
 /* colours are sRGB hex taken from product photos (converted to linear in applyFinish); smooth powder coat, no texture */
@@ -115,7 +121,8 @@ const mat={
   rod:new T.MeshStandardMaterial({color:lin(new T.Color(0x9aa0a6)),metalness:.7,roughness:.35}),
   inox:new T.MeshStandardMaterial({color:lin(new T.Color(0xd3d7db)),metalness:.75,roughness:.28,envMapIntensity:1.2}),   // 白鐵（不鏽鋼）圓框   // 網面中間的細支撐條
   ring:new T.MeshStandardMaterial({color:lin(new T.Color(0x1c1c1e)),metalness:0,roughness:.55,side:T.DoubleSide}),   // 拉環：黑色塑膠布
-  carbon:new T.MeshStandardMaterial({color:0xffffff,map:pleatTex,metalness:0,roughness:.9}),   // 甲醛除臭濾網（深灰近黑）
+  carbon:new T.MeshStandardMaterial({color:0xffffff,map:pleatTex,metalness:0,roughness:.9}),
+  coil:new T.MeshStandardMaterial({color:0xffffff,map:finTex,metalness:.3,roughness:.6,envMapIntensity:.45}),   // 冷排鰭片   // 甲醛除臭濾網（深灰近黑）
   carbonTab:new T.MeshStandardMaterial({color:lin(new T.Color(0x141414)),metalness:0,roughness:.95,side:T.DoubleSide}),   // 黑色布拉片
   drain:new T.MeshStandardMaterial({color:lin(new T.Color(0xd5d9dd)),metalness:.45,roughness:.32,envMapIntensity:1.3})   // 排水頭：銀色金屬
 };
@@ -324,6 +331,7 @@ function makeKit(group,center){
       return tube;},
     /* 甲醛濾網: pleated panel, pitch = pleat width */
     pleatPanel(x0,x1,h0,h1,dA,dB,pitch){return K.box(x0,x1,h0,h1,dA,dB,texClone(mat.carbon,(x1-x0)/pitch,(h1-h0)/4));},
+    coilPanel(x0,x1,h0,h1,dA,dB){return K.box(x0,x1,h0,h1,dA,dB,texClone(mat.coil,(x1-x0)/32,(h1-h0)/25));},   // 冷排鰭片面
     /* U-shaped wire pull ring in a plane of constant d. axis 'x': ring on a vertical edge at x=at (outward = -x), centred at h=c;
        axis 'z': ring on the bottom edge at h=at (outward = -h), centred at x=c. inn = reach inside the edge, out = reach outside, size = width across. */
     uring(o){
