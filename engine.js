@@ -15,6 +15,8 @@ const REG={};(window.MEDOLE_MODELS||[]).forEach(m=>REG[m.id]=m);
 const CATS=[{id:'dh',name:'吊隱式除濕機'},{id:'erv',name:'全熱交換器'},{id:'ap',name:'空氣清淨機'},{id:'vf',name:'渦流扇'}];
 const catOf=id=>(REG[id]&&REG[id].cat)||'dh';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 精簡版面（底部可收合規格面板）：手機，以及直向平板 ≦1180px；其餘（桌機、橫向平板）為右側固定面板 */
+const COMPACT_MQ='(max-width: 760px), (max-width: 1180px) and (orientation: portrait)',isCompact=()=>matchMedia(COMPACT_MQ).matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- renderer / scene ---------- */
@@ -680,7 +682,7 @@ const target=new T.Vector3();
 const VIEWS={iso:[0.62,1.16],front:[0,1.47],side:[PI/2,1.47],top:[0,0.1]};
 const orbit={th:VIEWS.iso[0],ph:VIEWS.iso[1],r:3,thGoal:VIEWS.iso[0],phGoal:VIEWS.iso[1],rGoal:3,rMin:.5,rMax:20};
 window.__orbit=orbit;window.__view=()=>({scene,target,mat,T,movers});   // test hooks (screenshots)
-function fitRadius(){const w=canvas.clientWidth||1,a=(camera.aspect||1.6)*Math.max(0.4,1-2*viewOff/w),f=Math.tan(camera.fov*PI/360),phone=w<761,tight=viewFracH<0.8&&document.documentElement.classList.contains('sheet-open'),needH=R_disc*(tight?0.84:phone?0.98:1.18),needW=R_disc*(tight?0.86:phone?0.97:1.18);return Math.max(needH/(f*viewFracH),needW/(f*a))*(tight||phone?1:1.04);}   /* 手機：轉盤貼齊螢幕寬，模型放大 */   // small band (phone, panel open): let the disc rim bleed so the unit is larger
+function fitRadius(){const w=canvas.clientWidth||1,a=(camera.aspect||1.6)*Math.max(0.4,1-2*viewOff/w),f=Math.tan(camera.fov*PI/360),phone=isCompact(),tab=phone&&w>=761,tight=viewFracH<0.8&&document.documentElement.classList.contains('sheet-open'),needH=R_disc*(tight?0.84:phone?0.98:1.18),needW=R_disc*(tight?(tab?1.04:0.86):tab?1.16:phone?0.97:1.18);return Math.max(needH/(f*viewFracH),needW/(f*a))*(tight||phone?1:1.04);}   /* 手機：轉盤貼齊螢幕寬，模型放大 */   // small band (phone, panel open): let the disc rim bleed so the unit is larger
 function placeCamera(){const sp=Math.sin(orbit.ph);camera.position.set(target.x+orbit.r*sp*Math.sin(orbit.th),target.y+orbit.r*Math.cos(orbit.ph),target.z+orbit.r*sp*Math.cos(orbit.th));camera.lookAt(target);}
 const ptrs=new Map();let pinch0=0,r0=0;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.classList.add('dragging');
@@ -877,7 +879,7 @@ function renderHead(id){
   const erv=catOf(id)==='erv';
   const ap=catOf(id)==='ap';
   const vf=catOf(id)==='vf';
-  const PH=matchMedia('(max-width: 760px)').matches;   /* 手機：新風量併入風量，第二列右側留給「切換型號」 */
+  const PH=isCompact();   /* 手機：新風量併入風量，第二列右側留給「切換型號」 */
   const rg=v=>{const n=String(v||'').split(/[～／~\/]/).map(x=>parseFloat(x)).filter(x=>!isNaN(x));return n.length>1?Math.min(...n)+'–'+Math.max(...n):(n.length?String(n[0]):'');},pv=v=>{const q=String(v||'').match(/(\d+)\s*V/);return q?q[1]:'';},hz=v=>{const q=String(v||'').match(/(\d+)\s*Hz/);return (q?q[1]+' Hz・':'')+'單相';};   /* 範圍 → 最小–最大；電源字串 → 電壓＋頻率 */
   $('kpis').innerHTML=(vf?[[pv(s.power),'V',hz(s.power)],[s.speeds,'速',/AC/.test(s.motor)?'AC 交流馬達':'DC 直流無刷馬達'],[rg(s.cmh),'CMH','風量'],[rg(s.w),'W','消耗電功率','kwh'],[rg(s.db),'dB(A)','噪音']]:ap?[[pv(s.power),'V',hz(s.power)],[s.cmh,'CMH','風量・低 '+s.cmh_lo],[s.pa,'Pa','靜壓・低 '+s.pa_lo],[s.w,'W','消耗功率・低 '+s.w_lo,'kwh'],[s.db,'dB(A)','噪音・低 '+s.db_lo]]:erv?(PH?[[s.cmh,'CMH','風量・靜壓 '+s.pa+' Pa'],[s.hs,'%','焓效率 夏・冬 '+s.hw],[s.te,'%','溫度效率'],[s.db,'dB(A)','噪音'],[s.w?String(s.w):'','W','輸入功率','kwh']]:[[s.cmh,'CMH','風量'],[s.pa,'Pa','靜壓'],[s.hs&&s.hw?s.hs+'／'+s.hw:'','%','焓效率 夏／冬'],[s.te,'%','溫度效率'],[s.db,'dB(A)','噪音'],[s.w?String(s.w):'','W','輸入功率','kwh']]):[[s.cap30,'L/日','DB30℃ / RH80%'],[s.cap27,'L/日','DB27℃ / RH60%'],[s.watt,'W','消耗電功率','kwh'],[s.cmh,'CMH',PH&&s.fresh&&s.fresh!=='—'?'風量・新風 '+s.fresh:'風量'],[!PH&&s.fresh&&s.fresh!=='—'?s.fresh:'','CMH','新風量'],[s.ef,'L/kWh','能源因數','ef']]).filter(k=>k[0]).map(k=>k[3]?
     '<button type="button" class="kpi-ef" id="'+(k[3]==='kwh'?'btnKwh':'btnEf')+'" aria-expanded="false" aria-controls="'+(k[3]==='kwh'?'kwhPop':'efPop')+'"><b>'+esc(k[0])+'<small>'+k[1]+'</small></b><span>'+k[2]+' <i aria-hidden="true">ⓘ</i></span></button>':
@@ -1073,15 +1075,15 @@ let viewOff=0;
 /* phone: the stage is centred (and sized) in the free band between the header and the bottom sheet */
 let viewOffY=0,viewFracH=1;
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
-  const docked=matchMedia('(min-width: 761px)').matches&&sheet&&sheet.offsetWidth;viewOff=docked?Math.min((sheet.offsetWidth+16)/2,w*0.3):0;
+  const docked=!isCompact()&&sheet&&sheet.offsetWidth;viewOff=docked?Math.min((sheet.offsetWidth+16)/2,w*0.3):0;
   viewOffY=0;viewFracH=1;
   if(!docked&&sheet&&sheet.getBoundingClientRect){const cr=canvas.getBoundingClientRect(),hd=document.querySelector('.head');
     const top=(hd?hd.getBoundingClientRect().bottom:cr.top)-cr.top+6,bot=sheet.getBoundingClientRect().top-cr.top-6;
-    if(bot-top>80){viewOffY=h/2-(top+bot)/2+(bot-top)*0.08;viewFracH=Math.min(1,(bot-top)/h);}}   /* 轉盤近緣透視較低，整體上移 8% 讓視覺置中 */
+    if(bot-top>80){viewOffY=h/2-(top+bot)/2+(bot-top)*(isCompact()&&w>=761?0.14:0.08);   /* 直向平板：主體再偏上一些 */viewFracH=Math.min(1,(bot-top)/h);}}   /* 轉盤近緣透視較低，整體上移 8% 讓視覺置中 */
   if(camera.setViewOffset){if(viewOff||viewOffY)camera.setViewOffset(w,h,viewOff,viewOffY,w,h);else if(camera.clearViewOffset)camera.clearViewOffset();}
   camera.updateProjectionMatrix();placeModelBtn();}
 function placeModelBtn(){const b=$('modelBtn');if(!b)return;   /* 手機：切換型號放在 KPI 第二列右側空位；面板展開（KPI 隱藏）時改對齊型號列 */
-  if(!matchMedia('(max-width: 760px)').matches){b.style.top='';return;}
+  if(!isCompact()){b.style.top='';return;}
   const k=$('kpis'),mn=$('modelName'),bh=b.offsetHeight||38;let top=null;
   if(k&&k.offsetParent&&k.firstElementChild){const kr=k.getBoundingClientRect(),ch=k.firstElementChild.offsetHeight,gap=parseFloat(getComputedStyle(k).rowGap)||12;top=kr.top+ch+gap+(ch-bh)/2;}
   else if(mn){const r=mn.getBoundingClientRect();top=r.top+(r.height-bh)/2;}
@@ -1091,7 +1093,10 @@ resize();
 const boot=fromHash();renderPicker();applySetManifest();select(boot.id,boot.v,true);orbit.r=orbit.rGoal=fitRadius();
 {const ro=new ResizeObserver(()=>{const fit=fitRadius();resize();const nf=fitRadius();orbit.rMax=Math.max(orbit.rMax,nf*1.6);if(Math.abs(orbit.rGoal-fit)/fit<0.35||Math.abs(nf-fit)/fit>0.05)orbit.rGoal=nf;});ro.observe(canvas);if(sheet)ro.observe(sheet);const hd=document.querySelector('.head');if(hd)new ResizeObserver(placeModelBtn).observe(hd);}
 setPlaying(state.playing);
-if(matchMedia('(min-width: 761px)').matches)sheet.dataset.collapsed='false';
+if(!isCompact())sheet.dataset.collapsed='false';
+/* 轉向（直↔橫）時切換版面：精簡版預設收合面板，寬版面板常駐 */
+matchMedia(COMPACT_MQ).addEventListener('change',()=>{const c=isCompact();sheet.dataset.collapsed=c?'true':'false';$('sheetToggle').setAttribute('aria-expanded',String(!c));
+  document.documentElement.classList.remove('sheet-open');if(current.id)renderHead(current.id);requestAnimationFrame(()=>{refit();placeModelBtn();});});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(current.id&&REG[current.id])buildProduct(REG[current.id],current.v);});
 
 const v3=new T.Vector3(),n3=new T.Vector3(),toCam=new T.Vector3();
