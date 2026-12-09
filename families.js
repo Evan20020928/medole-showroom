@@ -114,10 +114,8 @@ F.filterSet=function(K,o){
   if(o.carbon){const c=R.carbon,cx0=o.x0+c.dx[0],cx1=o.x1+c.dx[1],cz0=o.h0+c.dz[0],cz1=o.h1+c.dz[1],dF=D(c.y[1]),dB=D(c.y[0]),dmc=(dF+dB)/2;
     dMin=Math.min(dMin,dF-1);dMax=Math.max(dMax,dB);
     const tabs=()=>c.tabs.forEach(t=>{if(t.side==='x'){const zc=cz0+t.zc*(cz1-cz0);K.box(cx0-t.out,cx0,zc-t.size/2,zc+t.size/2,dF,dF+t.t,m.carbonTab);}});   // bottom tab hidden (user request)
-    if(o.fold3){const tf=trifold(cx0,cx1,dmc,(xa,xb,lead)=>{K.pleatPanel(xa,xb,cz0,cz1,dF,dB,c.pitch);if(lead)tabs();},null,
-        {out:Math.max(0,...c.tabs.filter(t=>t.side==='x').map(t=>t.out)),ht:(dB-dF)/2,y0:cz0,y1:cz1});
-      list.push({name:'甲醛除臭濾網（三折式）',g:tf.g,side:tf.side,fold:tf.fold,hMin:cz0});}
-    else{const cg=K.group(()=>{K.pleatPanel(cx0,cx1,cz0,cz1,dF,dB,c.pitch);tabs();});
+    /* 甲醛濾網一律為單片式（無三折式）：直接側拉 50%／下拉 */
+    {const cg=K.group(()=>{K.pleatPanel(cx0,cx1,cz0,cz1,dF,dB,c.pitch);tabs();});
       const parts=[{x0:cx0,h0:cz0,h1:cz1,d0:dF,d1:dB}];
       c.tabs.filter(t=>t.side==='x').forEach(t=>{const zc=cz0+t.zc*(cz1-cz0);parts.push({x0:cx0-t.out,h0:zc-t.size/2,h1:zc+t.size/2,d0:dF,d1:dB});});
       list.push({name:'甲醛除臭濾網',g:cg,side:0.5*(cx1-cx0),down:0.5*(cz1-cz0),hMin:cz0-36,parts});}}

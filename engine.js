@@ -849,7 +849,6 @@ function renderShare(id,v){
 }
 $('btnCopy').onclick=()=>{const t=$('shareUrl').textContent,done=()=>{$('btnCopy').textContent='已複製';setTimeout(()=>$('btnCopy').textContent='複製連結',1600);};
   try{navigator.clipboard.writeText(t).then(done,()=>selectText());}catch(e){selectText();}};
-const KWH={h:8,r:3};   /* 用電換算預設：每日 8 小時、每度 3 元（可在彈窗內修改） */
 function closeKwh(){const p=$('kwhPop'),b=$('btnKwh');if(p)p.hidden=true;if(b)b.setAttribute('aria-expanded','false');}
 document.addEventListener('click',e=>{const k=$('kwhPop');if(k&&!k.hidden&&!k.contains(e.target))closeKwh();});
 document.addEventListener('click',e=>{const p=$('efPop');if(p&&!p.hidden&&!p.contains(e.target)){p.hidden=true;const b=$('btnEf');if(b)b.setAttribute('aria-expanded','false');}});
@@ -880,18 +879,11 @@ function renderHead(id){
       (calc?'<p class="ef-calc">本機：'+esc(s.cap27)+' L/日 ÷ '+esc(s.watt)+' W × 1000 ÷ 24 ≈ <b>'+calc.toFixed(2)+'</b></p>'+
         '<p class="ef-note">除濕能力以 27°C／60% 條件計'+(Math.abs(calc-(+s.ef))>0.03?'；型錄標示 '+esc(s.ef)+'，與標示總功率試算有差異，以型錄為準':'')+'。</p>':'');
     const b=$('btnEf');if(b)b.onclick=e=>{e.stopPropagation();closeKwh();pop.hidden=!pop.hidden;b.setAttribute('aria-expanded',!pop.hidden);};}
-  /* 消耗電功率 → 用電度數／電費換算（點擊展開） */
+  /* 消耗電功率 → 每小時用電度數（點擊展開） */
   {const kp=$('kwhPop'),kb=$('btnKwh');if(kp){kp.hidden=true;
     const raw=String(catOf(id)==='dh'?s.watt:s.w||''),nums=raw.split(/[^0-9.]+/).filter(Boolean).map(Number),W=nums.length?Math.max(...nums):0;
-    if(kb&&W){const note=catOf(id)==='dh'?'除濕機壓縮機會依濕度自動啟停，實際用電通常低於這個滿載估算。':nums.length>1?'以最高段 '+W+' W 估算，低速運轉用電更少。':'以額定功率估算。';
-      const draw=()=>{const h=KWH.h,r=KWH.r,day=W/1000*h,mon=day*30,f=(v,d)=>v.toFixed(d);
-        kp.innerHTML='<b>用電換算（'+W+' W）</b><p>1 度電 ＝ 1 kWh。每小時用電 ＝ '+W+' ÷ 1000 ＝ <b>'+f(W/1000,W<100?3:2)+' 度</b></p>'+
-          '<div class="kwh-row"><span>每日運轉</span>'+[8,12,24].map(v=>'<button type="button" data-h="'+v+'" aria-pressed="'+(v===h)+'">'+v+' 小時</button>').join('')+'</div>'+
-          '<div class="kwh-row"><span>電價</span><input id="kwhRate" type="number" inputmode="decimal" min="0" step="0.1" value="'+r+'"> 元／度</div>'+
-          '<dl class="kwh-out"><div><dt>每日</dt><dd>'+f(day,1)+' 度</dd></div><div><dt>每月（30 天）</dt><dd>'+f(mon,0)+' 度</dd></div><div><dt>月電費約</dt><dd>NT$ '+Math.round(mon*r).toLocaleString()+'</dd></div></dl>'+
-          '<p class="ef-note">'+note+'電價依台電級距、季節不同，可自行修改單價。</p>';
-        kp.querySelectorAll('[data-h]').forEach(x=>x.onclick=e=>{e.stopPropagation();KWH.h=+x.dataset.h;draw();});
-        const ri=kp.querySelector('#kwhRate');ri.oninput=()=>{const v=parseFloat(ri.value);if(v>=0){KWH.r=v;const o=kp.querySelectorAll('.kwh-out dd');o[2].textContent='NT$ '+Math.round(W/1000*KWH.h*30*v).toLocaleString();}};ri.onclick=e=>e.stopPropagation();};
+    if(kb&&W){   /* 只保留「每小時用電度數」換算；電費試算已移除 */
+      const draw=()=>{kp.innerHTML='<b>用電換算（'+W+' W）</b><p>1 度電 ＝ 1 kWh。每小時用電 ＝ '+W+' ÷ 1000 ＝ <b>'+(W/1000).toFixed(W<100?3:2)+' 度</b></p>';};
       draw();kb.onclick=e=>{e.stopPropagation();const ep=$('efPop'),eb=$('btnEf');if(ep){ep.hidden=true;if(eb)eb.setAttribute('aria-expanded','false');}kp.hidden=!kp.hidden;kb.setAttribute('aria-expanded',!kp.hidden);};}}}
   document.title=id+' 展示台';
 }
