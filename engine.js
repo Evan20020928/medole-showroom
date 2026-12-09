@@ -1070,6 +1070,10 @@ function syncTheme(){
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
 new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+/* 深色／淺色背景切換：記住選擇（localStorage），未選過則跟隨系統 */
+function markTheme(){document.documentElement.classList.toggle('is-dark',isDark());}
+markTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',markTheme);
+['themeBtn','themeBtn2'].forEach(id=>{const b=$(id);if(b)b.onclick=e=>{e.stopPropagation();const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('medole-theme',t);}catch(_){}markTheme();};});
 
 /* ---------- boot ---------- */
 /* desktop: the spec sheet docks on the right, so centre the stage in the space left of it */

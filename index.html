@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="米多力吊隱式除濕機全系列 3D 旋轉展示台：13 種型號、出回風組合切換、規格與尺寸。">
 <meta name="theme-color" content="#1c1f20">
+<script>try{var t=localStorage.getItem("medole-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -333,7 +334,7 @@ button.primary{background:var(--fg);color:var(--bg)}
 .model.long{font-size:clamp(38px,5.2vw,72px);height:calc(clamp(38px,5.2vw,72px) * .95)}   /* 長型號與短型號同字級 */
 .modelbtn{padding:9px 14px;border-radius:4px;letter-spacing:.06em;transition:background .18s var(--ease),border-color .18s var(--ease)}
 .modelbtn:hover{background:var(--panel-solid);border-color:var(--fg)}
-@media (min-width:761px) and (orientation:landscape), (min-width:1181px){.headbtns{flex-direction:column;align-items:flex-start}.catseg{order:1}.modelbtn{order:2}.installbtn{order:3}}   /* 桌機：切換型號放在類別列下方 */
+@media (min-width:761px) and (orientation:landscape), (min-width:1181px){.headbtns{flex-direction:column;align-items:flex-start}.catseg{order:1}.btnrow{order:2}.installbtn{order:3}}   /* 桌機：切換型號放在類別列下方 */
 .sheet{overflow:hidden}
 .sheet>.body{overflow:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain;scrollbar-width:thin;margin-right:-6px;padding-right:6px}   /* 只捲內容，標題與收合鍵固定 */
 @media (max-width:760px), (max-width:1180px) and (orientation:portrait){
@@ -354,6 +355,22 @@ button.primary{background:var(--fg);color:var(--bg)}
     border-color:color-mix(in srgb,var(--fg) 8%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}   /* 手機：完整名稱、半透明底，不遮模型 */
   #labels .tag b.ab{display:none}   /* SA／RA／CB 等英文代號在手機省略，直接顯示中文名稱 */
 }
+/* ===== 深色／淺色背景切換（圖示按鈕）：月亮＝切到深色，太陽＝切到淺色 ===== */
+.btnrow{display:flex;gap:8px;align-items:stretch}
+.themebtn{display:grid;place-items:center;width:40px;min-height:40px;padding:0;border-radius:4px;background:var(--panel);border:1px solid var(--line);color:var(--fg);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .18s var(--ease),border-color .18s var(--ease)}
+.themebtn:hover{background:var(--panel-solid);border-color:var(--fg)}
+.themebtn svg{width:17px;height:17px}
+.themebtn .i-sun{display:none}
+html.is-dark .themebtn .i-sun{display:block}html.is-dark .themebtn .i-moon{display:none}
+.sheet-theme{display:none}
+@media (min-width:761px) and (orientation:landscape), (min-width:1181px){.btnrow{order:2}}
+@media (max-width:760px), (max-width:1180px) and (orientation:portrait){
+  .btnrow .themebtn{display:none}
+  .sheet{position:fixed}
+  .sheet-theme{display:grid;position:absolute;z-index:2;top:16px;right:60px;width:36px;min-height:36px;height:36px;border-radius:50%;background:var(--chip)}
+  html.sheet-open .sheet-theme{top:12px;right:58px}
+}
 </style>
 </head>
 <body>
@@ -371,9 +388,12 @@ button.primary{background:var(--fg);color:var(--bg)}
     <div class="efpop" id="efPop" hidden role="dialog" aria-label="能源因數算法"></div>
     <div class="efpop kwhpop" id="kwhPop" hidden role="dialog" aria-label="用電度數換算"></div>
     <div class="headbtns">
+      <div class="btnrow">
       <button type="button" class="modelbtn" id="modelBtn" hidden aria-haspopup="dialog" aria-controls="picker">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor"/></svg>
         切換型號</button>
+        <button type="button" class="themebtn" id="themeBtn" aria-label="切換深色／淺色背景" title="深色／淺色背景"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      </div>
       <div class="catseg" id="catSeg" hidden role="group" aria-label="產品類別"></div>
       <button type="button" class="installbtn" id="btnInstall" hidden>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -383,6 +403,7 @@ button.primary{background:var(--fg);color:var(--bg)}
 
   <aside class="sheet" id="sheet" data-collapsed="true">
     <button class="sheet-toggle" id="sheetToggle" aria-expanded="false" aria-controls="sheetBody">規格與組合 <span class="sheet-arrow" id="sheetArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    <button type="button" class="themebtn sheet-theme" id="themeBtn2" aria-label="切換深色／淺色背景" title="深色／淺色背景"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     <h2 class="wide">規格與組合</h2>
     <div class="body" id="sheetBody">
       <section class="sec" id="variantBox" hidden>
