@@ -832,6 +832,9 @@ function decSet(tok){if(!tok||!/^[0-9a-z]{3,8}$/.test(tok))return null;const m=p
   if(!m||setCheck(m)!==c)return null;const ids=CFG.models.filter((id,i)=>m&(1<<i));return ids.length?ids:null;}
 function storeSet(tok){try{if(tok)localStorage.setItem(SET_KEY,tok);else localStorage.removeItem(SET_KEY);}catch(e){}}
 function storedSet(){try{return localStorage.getItem(SET_KEY)||'';}catch(e){return '';}}
+/* 擁有者裝置：曾以「全部型號」開啟過的裝置。在這台裝置點開分享連結只套用於當次瀏覽，不會把整台裝置鎖成單一型號 */
+function isOwner(){try{return localStorage.getItem('medole-owner')==='1';}catch(e){return false;}}
+function markOwner(){try{localStorage.setItem('medole-owner','1');}catch(e){}}
 function useSet(tok){const ids=decSet(tok);const was=SETTOK;ALLOWED=ids;SETTOK=ids?tok:'';if(was!==SETTOK&&typeof onSetChange==='function')onSetChange();}
 const POOL=()=>ALLOWED||CFG.models;
 function hashFor(id,v){const vk=v&&v.key?v.key:'';
@@ -918,13 +921,14 @@ function fromHash(){
       const m=h.match(/^set-([0-9a-z]+)(?:\/(.*))?$/);
       if(h==='reset-all'){storeSet('');useSet('');h='';}
       else if(m&&decSet(m[1])&&(decSet(m[1]).length===CFG.models.length||m[1]===encSet(CFG.models.slice(0,13)))){storeSet('');useSet('');h=m[2]||'';}   // old 「全部型號」 link (13 dehumidifiers) = all
-      else if(m&&decSet(m[1])){storeSet(m[1]);useSet(m[1]);h=m[2]||'';}
+      else if(m&&decSet(m[1])){if(!isOwner())storeSet(m[1]);useSet(m[1]);h=m[2]||'';}
       else if(h.indexOf('solo-')===0){h=h.slice(5);   // older single-model links: honoured as a one-model set unless this device already has a limit
         const had=storedSet();if(had&&decSet(had))useSet(had);
         else{const hit=CFG.models.filter(id=>h===slugOf(id)||h.indexOf(slugOf(id)+'-')===0).sort((x,y)=>slugOf(y).length-slugOf(x).length)[0];
-          if(hit){const t=encSet([hit]);storeSet(t);useSet(t);}else useSet('');}}
+          if(hit){const t=encSet([hit]);if(!isOwner())storeSet(t);useSet(t);}else useSet('');}}
       else{if(m)h=m[2]||'';useSet(storedSet());}
     }
+    if(!ALLOWED&&!storedSet())markOwner();
     const pool=POOL();SOLO=!!ALLOWED&&ALLOWED.length===1;
     let best=null;pool.forEach(id=>{const slug=slugOf(id);if(h===slug||h.indexOf(slug+'-')===0){if(!best||slug.length>best.slug.length)best={id,slug};}});
     applySolo();
