@@ -77,10 +77,10 @@ function build(K,LEN){LEN=LEN||920;
      for(let k=0;k<11;k++){const t=2*Math.PI*k/11,b=new TH.Mesh(new TH.BoxGeometry(22,74,2.2),white);const piv=new TH.Group();piv.rotation.x=t;b.position.y=42+37;b.rotation.y=0.55;piv.add(b);blades.add(piv);}}
     K.addMesh(blades);
     /* 渦旋氣流粒子（運轉時顯示，從出風口往前螺旋擴散） */
-    {const N=220,P=new Float32Array(N*3),Cc=new Float32Array(N*3),g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(P,3));g.setAttribute('color',new TH.BufferAttribute(Cc,3));
+    {const NS=150,TR=7,N=NS*TR,P=new Float32Array(N*3),Cc=new Float32Array(N*4),g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(P,3));g.setAttribute('color',new TH.BufferAttribute(Cc,4));   /* RGBA：粒子用真透明度淡入淡出 */
      const dot=document.createElement('canvas');dot.width=dot.height=64;{const c=dot.getContext('2d'),gr=c.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,64,64);}
-     flow=new TH.Points(g,new TH.PointsMaterial({size:0.05,map:new TH.CanvasTexture(dot),vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:TH.NormalBlending}));flow.position.set(K.cx(X0),hc,K.cz(0));flow.visible=false;flow.frustumCulled=false;
-     flow.userData.seed=Array.from({length:N},(_,i)=>[i/N,Math.random()*Math.PI*2,0.6+Math.random()*0.5]);K.addMesh(flow);}
+     flow=new TH.Points(g,new TH.PointsMaterial({size:0.048,map:new TH.CanvasTexture(dot),vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:TH.NormalBlending}));flow.position.set(K.cx(X0),hc,K.cz(0));flow.visible=false;flow.frustumCulled=false;
+     flow.userData.seed=Array.from({length:NS},(_,i)=>[i/NS,Math.random()*Math.PI*2,0.8+Math.random()*0.4,0.85+Math.random()*0.3]);flow.userData.TR=TR;K.addMesh(flow);}
   });
   /* 樞軸：機身繞橫軸（d）傾斜 */
   const pivot=new TH.Group(),par=body.parent;par.remove(body);pivot.add(body);par.add(pivot);
@@ -106,11 +106,15 @@ function build(K,LEN){LEN=LEN||920;
 
   /* 互動：運轉（扇葉旋轉＋渦旋氣流）、出風角度（下吹 0／15／30°） */
   const run={kind:'custom',name:'運轉',noView:true,labels:[['in','停止','—'],['on','運轉','渦旋氣流']],t:0,
-    update(dt){const on=this.state==='on';this.t+=((on?1:0)-this.t)*Math.min(1,dt*1.5);blades.rotation.x-=dt*this.t*28;
+    update(dt){const on=this.state==='on';this.t+=((on?1:0)-this.t)*Math.min(1,dt*1.5);blades.rotation.x-=dt*this.t*42;
       flow.visible=this.t>0.03;if(!flow.visible)return 0;
       const P=flow.geometry.attributes.position.array,Cc=flow.geometry.attributes.color.array,S=flow.userData.seed,now=performance.now()/1000;
-      S.forEach(([ph,a0,sp],i)=>{const u=((now*0.35*sp+ph)%1),x=-u*950,r=60+u*150,a=a0+u*9;P[i*3]=x;P[i*3+1]=r*Math.cos(a);P[i*3+2]=r*Math.sin(a);
-        const f=Math.min(1,Math.min(1,u*5)*Math.pow(1-u,0.5)*1.4)*this.t,bg=[0.93,0.95,0.95];Cc[i*3]=bg[0]+(0.0-bg[0])*f;Cc[i*3+1]=bg[1]+(0.52-bg[1])*f;Cc[i*3+2]=bg[2]+(0.58-bg[2])*f;});
+      /* 渦旋：出口處轉得快、往前逐漸變慢並擴散；每顆粒子後面拖 6 個殘影 → 螺旋流線 */
+      const TR=flow.userData.TR;
+      S.forEach(([ph,a0,sp,rk],i)=>{const u0=(now*1.1*sp+ph)%1;
+        for(let k=0;k<TR;k++){const u=Math.max(0,u0-k*0.01),j=(i*TR+k)*3,q=(i*TR+k)*4,x=-25-u*1000,r=(58+170*Math.pow(u,1.2))*rk,a=a0+34*u-12*u*u+now*3.0;
+          P[j]=x;P[j+1]=r*Math.cos(a);P[j+2]=r*Math.sin(a);
+          Cc[q]=0.05;Cc[q+1]=0.52;Cc[q+2]=0.60;Cc[q+3]=Math.min(1,Math.min(1,u0*7)*Math.pow(1-u0,0.7)*1.6)*this.t*(1-k*0.13)*0.95;}});
       flow.geometry.attributes.position.needsUpdate=true;flow.geometry.attributes.color.needsUpdate=true;return 0;}};
   const tilt={kind:'custom',name:'出風角度（吊架樞軸）',noView:true,resetOnDims:true,labels:[['in','水平','0°'],['15','下吹','15°'],['30','下吹','30°']],a:0,
     update(dt){const goal=(+this.state||0)*Math.PI/180;this.a+=(goal-this.a)*Math.min(1,dt*2.2);pivot.rotation.z=this.a;this.hideStage=(+this.state||0)>0;   /* 切回水平立即顯示展示台 */
