@@ -568,7 +568,7 @@ function buildProduct(def,vkey){
   const g=new T.Group();const K=makeKit(g,def.center);
   K.id=def.id;def.build(K,parseVariant(def,vkey));
   if(SUS_OPT.includes(def.id)){   /* 除濕機選配 SUS304 不鏽鋼機體：互動最下方切換機殼材質 */
-    const mv={kind:'custom',name:'機體材質（選配）',noView:true,labels:[['in','標準',def.finish==='black'?'黑色塗裝':'米白塗裝'],['sus','不鏽鋼','SUS304']],state:SUS_ON[def.id]?'sus':null,
+    const mv={kind:'custom',name:'機體材質',noView:true,wide:true,labels:[['in','標配','鍍鋅鋼板・'+(def.finish==='black'?'黑色':'米白')],['sus','選配','不鏽鋼機殼']],state:SUS_ON[def.id]?'sus':null,
       update(){const want=this.state==='sus'?'sus':def.finish;if(this._f!==want){this._f=want;SUS_ON[def.id]=want==='sus';applyFinish(want);}return 0;}};
     K.movers.push(mv);}
   springGroup=addSprings(g,K);
@@ -633,7 +633,7 @@ function renderPull(){{const h3=document.querySelector('#pullBox h3');if(h3&&h3.
   {const ph=document.querySelector('.pullhint');if(ph&&current.id)ph.textContent=PULLHINT[catOf(current.id)]||PULLHINT.dh;}
   const box=$('pullBox');if(!box)return;box.hidden=!movers.length;if(!movers.length)return;
   $('pullRows').innerHTML=movers.map((mv,i)=>'<div class="portlbl">'+esc(mv.name)+'</div>'+(mv.labels||[['in','收回','原位'],['side','側拉',mv.fold?'抽出 2/3・折疊':'50%']]).map(([id,n,sp])=>
-    '<button type="button" class="chip" data-i="'+i+'" data-id="'+id+'" aria-pressed="'+(pullState(mv)===id?'true':'false')+'"><b>'+n+'</b><span>'+sp+'</span></button>').join('')).join('');
+    '<button type="button" class="chip'+(mv.wide?' wide':'')+'" data-i="'+i+'" data-id="'+id+'" aria-pressed="'+(pullState(mv)===id?'true':'false')+'"><b>'+n+'</b><span>'+sp+'</span></button>').join('')).join('');
   $('pullRows').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const mv=movers[+b.dataset.i],id=b.dataset.id;
     if(mv.kind==='all'){   /* 同時抽出／收回：各濾網錯開起步、各自不同時長，緩起緩停（速度有快慢變化） */
       const out=id!=='in',n=mv.members.length;
