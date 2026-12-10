@@ -610,7 +610,7 @@ function getCss(v){return getComputedStyle(document.documentElement).getProperty
 /* ---------- filters that slide out (互動：側拉／下拉約 50%) ---------- */
 let movers=[],lift=0;
 const CAT_FIT={"MD-30LB":[0.99162,0.99576,0.98148],"MD-A40LB":[0.99162,0.99576,0.98148],"MD-35LB-TP":[1.0,0.97802,0.98148],"MD-40LBD":[0.99882,0.99156,0.98413],"MD-70LBD":[0.99882,0.99182,0.98413],"MD-70LBAD":[1.00761,0.9848,0.98413],"MD-70LBDN":[0.99907,1.0,0.98413],"MD-100LB":[0.99907,1.00494,0.98507],"MD-130LB":[1.0,1.0,0.98864],"MD-140LB":[0.99907,1.00331,0.98718],"MD-210LB":[1.0,0.98847,0.98901],"MD-250LB":[1.0,0.98847,0.98901],"MD-300LBD":[1.0,0.99338,0.9901]};   /* 外型總尺寸對齊型錄（L,D,H）：預設組合實測外框 → 型錄 W×D×H，微調縮放（±2%） */
-const SUS_OPT=['MD-40LBD','MD-70LBD','MD-140LB','MD-210LB','MD-250LB','MD-300LBD','MDH-350'],PICK_HIDE=['MDH-S350'],   /* 清淨機不鏽鋼改為 MDH-350 的「機體材質」選配按鈕；MDH-S350 保留註冊（舊分享連結仍可開），但不列在型號選單 */
+const SUS_OPT=['MD-40LBD','MD-70LBD','MD-140LB','MD-210LB','MD-250LB','MDH-350'],PICK_HIDE=['MDH-S350'],   /* 清淨機不鏽鋼改為 MDH-350 的「機體材質」選配按鈕；MDH-S350 保留註冊（舊分享連結仍可開），但不列在型號選單 */
   SUS_ON={},FINISH_NAME={ivory:'米白粉體塗裝',white:'米白粉體塗裝',black:'黑色粉體塗裝'};
 /* 三折式 path planner (top view, x–d plane): slide s1 → fold t1 → slide s2 → fold t2, each step as far as it can go (≤ 1/3, 30°, 1/3, 45°)
    without any panel touching an obstacle (drain head, the return box outside its slot band). Panels fold toward −d (away from the unit). */
