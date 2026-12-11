@@ -14,6 +14,7 @@ const REG={};(window.MEDOLE_MODELS||[]).forEach(m=>REG[m.id]=m);
 /* product categories (header switch). Models without .cat are dehumidifiers. Add 空氣清淨機 here later. */
 const CATS=[{id:'dh',name:'吊隱式除濕機'},{id:'erv',name:'全熱交換器'},{id:'ap',name:'空氣清淨機'},{id:'vf',name:'渦流扇'}];
 const catOf=id=>(REG[id]&&REG[id].cat)||'dh';
+const BASE=id=>(REG[id]&&REG[id].base)||id;   /* 特殊版（如 MD-300LBD-NF）沿用原機型的尺寸校正、維修孔、軟墊設定 */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 精簡版面（底部可收合規格面板）：手機，以及直向平板 ≦1180px；其餘（桌機、橫向平板）為右側固定面板 */
 const COMPACT_MQ='(max-width: 760px), (max-width: 1180px) and (orientation: portrait)',isCompact=()=>matchMedia(COMPACT_MQ).matches;
@@ -469,7 +470,7 @@ function dispose(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
 let product=null,anchors=[],dimAnchors=[],dimGroup=null,current={id:null,v:null};
 /* ---------- 維修孔（天花板開孔建議）：機體浮起、下方出現天花板與建議開孔 ---------- */
 const SVC_EXT=['MD-130LB','MD-210LB','MD-250LB','MD-300LBD'];   /* 這幾台開孔往電器盒側再延伸 200 */
-const svcSize=id=>{const b=(SVC_SIZE[id]||[900,600]).slice();if(SVC_EXT.includes(id))b[1]+=200;return b;};
+const svcSize=id=>{const k=BASE(id),b=(SVC_SIZE[k]||[900,600]).slice();if(SVC_EXT.includes(k))b[1]+=200;return b;};
 const SVC_SIZE={'MD-30LB':[800,600],'MD-A40LB':[800,600],'MD-35LB-TP':[800,600],'MD-40LBD':[900,600],'MD-70LBD':[900,600],'MD-70LBDN':[1200,900],'MD-70LBAD':[700,1000],'MD-100LB':[1200,700],'MD-130LB':[1000,600],'MD-140LB':[1200,700],'MD-210LB':[1400,700],'MD-250LB':[1400,700],'MD-300LBD':[1600,900]};   /* 官網型錄「維修孔參考尺寸」 */
 let svcGroup=null,svcLift=0,svcT=0,springGroup=null,baseLift=0;
 /* ---------- 減震彈簧組（使用者 Rhino 模型）：每個吊耳孔下方一組，牙條穿過吊耳 ---------- */
@@ -502,7 +503,7 @@ function addSprings(g,K){const A=springAssets();if(!A||!K.ears.length)return nul
     s.rotation.x=-PI/2;s.position.set(K.cx(e.x),e.h0-13,K.cz(e.d));
     const add=(geo,m,dz)=>{const o=new T.Mesh(geo,m);o.castShadow=true;o.position.z=dz||0;s.add(o);return o;};
     let zt,zb;
-    if(PAD_MODELS.includes(K.id)){   /* 黑色軟墊：上方方塊軟墊 z 13+t..13+t+14、下方圓柱軟墊 z −1..13；墊圈＋螺帽照原位上下移 */
+    if(PAD_MODELS.includes(BASE(K.id))){   /* 黑色軟墊：上方方塊軟墊 z 13+t..13+t+14、下方圓柱軟墊 z −1..13；墊圈＋螺帽照原位上下移 */
       add(A.pad,A.mRub,13+t+1.5);add(A.cyl,A.mRub,6);add(A.lower,A.mZinc,15);add(A.top,A.mZinc,t-6+7);zt=13+t+7+9+40;zb=-23;}
     else{add(A.rubber,A.mRub);add(A.seat,A.mZinc);add(A.lower,A.mZinc);add(A.coil,A.mCoil);add(A.top,A.mZinc,t-6);   // 上方墊圈＋螺帽壓在吊耳頂面
       zt=13+t+9+40;zb=-38;}
@@ -531,7 +532,7 @@ function buildService(g,K,def){
     /* 往電器盒方向：130／210／250／300 開孔往電器盒側延伸 200（尺寸變大）；其他機型整個開孔往電器盒平移 200（尺寸不變） */
     const cb=K.anchors.find(a=>a.code==='CB');let ux=0,uz=0;
     if(cb){const dx=(cb.p.x-cx)/hx,dz=(cb.p.z-cz)/hz;if(Math.abs(dx)>=Math.abs(dz))ux=Math.sign(dx);else uz=Math.sign(dz);}
-    const ext=SVC_EXT.includes(def&&def.id),sh=def&&def.id==='MD-70LBAD'?0:ext?100:200;   /* 70LBAD 700×1000 置中包住整機（使用者示意） */
+    const ext=SVC_EXT.includes(def&&BASE(def.id)),sh=def&&def.id==='MD-70LBAD'?0:ext?100:200;   /* 70LBAD 700×1000 置中包住整機（使用者示意） */
     o={cx:cx+ux*sh,cz:cz+uz*sh,sx:A,sz:B,title:'建議維修孔 > '+A+' × '+B+' mm'};
     if(ext&&ux){o.sx=A+200;o.sz=B-200;}   /* 電器盒在長向端時，延伸改沿長向 */}
   const level=bb.min.y-100,TH=9;   // 天花板面：機體（含吊耳）最低點往下 100（型錄「最小 100」）
@@ -592,7 +593,7 @@ function buildProduct(def,vkey){
   svcGroup=buildService(g,K,def);svcLift=svcGroup?svcGroup.userData.lift:0;
   baseLift=0;if(springGroup){const sb=new T.Box3().setFromObject(springGroup);baseLift=Math.max(0,-sb.min.y+2);}   /* springs hang below the body → raise the unit so they clear the turntable */
   if(svcGroup)svcLift=Math.max(0,svcLift-baseLift);
-  g.scale.setScalar(MM);{const f=CAT_FIT[def.id];if(f)g.scale.set(MM*f[0],MM*f[2],MM*f[1]);}g.position.y=discH+0.003;
+  g.scale.setScalar(MM);{const f=CAT_FIT[BASE(def.id)];if(f)g.scale.set(MM*f[0],MM*f[2],MM*f[1]);}g.position.y=discH+0.003;
   product=g;turntable.add(product);
   /* side pull stops before anything in its path (e.g. the drain head): travel = min(50 %, gap to the nearest obstacle − 3 mm) */
   K.movers.forEach(mv=>{if(!mv.parts)return;let lim=mv.side;   // parts: boxes of the moving filter (frame, panel, tab, strap…)
@@ -610,7 +611,7 @@ function getCss(v){return getComputedStyle(document.documentElement).getProperty
 /* ---------- filters that slide out (互動：側拉／下拉約 50%) ---------- */
 let movers=[],lift=0;
 const CAT_FIT={"MD-30LB":[0.99162,0.99576,0.98148],"MD-A40LB":[0.99162,0.99576,0.98148],"MD-35LB-TP":[1.0,0.97802,0.98148],"MD-40LBD":[0.99882,0.99156,0.98413],"MD-70LBD":[0.99882,0.99182,0.98413],"MD-70LBAD":[1.00761,0.9848,0.98413],"MD-70LBDN":[0.99907,1.0,0.98413],"MD-100LB":[0.99907,1.00494,0.98507],"MD-130LB":[1.0,1.0,0.98864],"MD-140LB":[0.99907,1.00331,0.98718],"MD-210LB":[1.0,0.98847,0.98901],"MD-250LB":[1.0,0.98847,0.98901],"MD-300LBD":[1.0,0.99338,0.9901]};   /* 外型總尺寸對齊型錄（L,D,H）：預設組合實測外框 → 型錄 W×D×H，微調縮放（±2%） */
-const SUS_OPT=['MD-40LBD','MD-70LBD','MD-140LB','MD-210LB','MD-250LB','MDH-350'],PICK_HIDE=['MDH-S350'],   /* 清淨機不鏽鋼改為 MDH-350 的「機體材質」選配按鈕；MDH-S350 保留註冊（舊分享連結仍可開），但不列在型號選單 */
+const SUS_OPT=['MD-40LBD','MD-70LBD','MD-140LB','MD-210LB','MD-250LB','MDH-350'],PICK_HIDE=['MDH-S350','MD-300LBD-NF'],   /* 清淨機不鏽鋼改為 MDH-350 的「機體材質」選配按鈕；MDH-S350 保留註冊（舊分享連結仍可開），但不列在型號選單 */
   SUS_ON={},FINISH_NAME={ivory:'米白粉體塗裝',white:'米白粉體塗裝',black:'黑色粉體塗裝'};
 /* 三折式 path planner (top view, x–d plane): slide s1 → fold t1 → slide s2 → fold t2, each step as far as it can go (≤ 1/3, 30°, 1/3, 45°)
    without any panel touching an obstacle (drain head, the return box outside its slot band). Panels fold toward −d (away from the unit). */
@@ -797,7 +798,7 @@ function specRows(id,def){
   if(s.sus304&&s.sus304!=='—')r('SUS304 不鏽鋼機體',s.sus304,'txt');
   r('機體材質',(def&&def.material)||C.body,'txt');
   r('壓縮機保護',s.comp&&s.comp!=='—'?s.comp:'','txt');
-  r('排水管',C.drain?C.drain+'（六分管）':'');r('建議維修孔',SVC_SIZE[id]?'> '+svcSize(id).join(' × ')+' mm':'','txt');r('適用環境',C.env);r('濕度設定',C.hum_set,'txt');
+  r('排水管',C.drain?C.drain+'（六分管）':'');r('建議維修孔',SVC_SIZE[BASE(id)]?'> '+svcSize(id).join(' × ')+' mm':'','txt');r('適用環境',C.env);r('濕度設定',C.hum_set,'txt');
   return rows;
 }
 function renderSheet(id,def,v){

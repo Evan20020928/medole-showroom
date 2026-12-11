@@ -181,7 +181,9 @@ F.C=function(K,P,v){
   let sTip=B.d1,sTop=0;
   P.supply.forEach(s=>{
     const cx=(s.x0+s.x1)/2,ch=s.oh||(s.h0+s.h1)/2,face=B.d1+s.dd;
-    const tip=s.bare   // 只有黑色法蘭（照片）: black plate + flat-oval collar straight off the body face, open into the unit
+    const tip=P.noFlange   // 特殊版：法蘭拆除 → 出風箱面只留扁圓開口（內襯黑），不裝法蘭頸與法蘭板
+      ?K.stadium({x:cx,h:ch,d:face,dir:1,w:s.ow,hh:s.ohh,len:0,t:4,plate:null,m:m.plastic,recess:{x0:s.x0,x1:s.x1,h0:s.h0,h1:s.h1,depth:s.dd,m:m.body2}})
+      :s.bare   // 只有黑色法蘭（照片）: black plate + flat-oval collar straight off the body face, open into the unit
       ?K.stadium({x:cx,h:ch,d:B.d1,dir:1,w:s.ow,hh:s.ohh,len:s.dd+(s.olen||6),t:4,plate:[s.ow+34,s.ohh+34],plateT:5,m:m.plastic})
       :K.stadium({x:cx,h:ch,d:face,dir:1,w:s.ow,hh:s.ohh,len:s.olen||6,t:4,plate:s.plate||null,m:m.plastic,
       recess:{x0:s.x0,x1:s.x1,h0:s.h0,h1:s.h1,depth:s.dd,m:m.body2}});
@@ -198,8 +200,9 @@ F.C=function(K,P,v){
   else{const R=P.ret;K.box(R.x0,R.x1,R.h0,R.h1,R.d0,B.d0,m.body2,4);
     {const f=P.filter;F.boxFilters(K,{x0:R.x0,x1:R.x1,h0:R.h0,h1:R.h1,d0:R.d0,d1:B.d0},{src:'70',carbon:false,fold3:P.id!=='MD-130LB',back:B.d0,
       nat:{x0:f.x0+6,x1:f.x1-6,h0:Math.max(f.h0,48),h1:Math.min(f.h1,H-30)}});}   // same rect as natural return
-    R.x.forEach(x=>K.stadium({x,h:R.h,d:R.d0,dir:-1,w:R.w,hh:R.hh,len:R.len,t:3,plate:R.plate,m:m.plastic}));
-    K.tag((R.x[0]+R.x[R.x.length-1])/2,R.h+R.hh/2+30,R.d0-R.len,[0,0,-1],'RA',P.retName);
+    if(P.noFlange)R.x.forEach(x=>K.stadium({x,h:R.h,d:R.d0-0.4,dir:-1,w:R.w,hh:R.hh,len:0,t:3,plate:null,m:m.plastic}));   // 法蘭拆除：回風箱面只留扁圓黑洞
+    else R.x.forEach(x=>K.stadium({x,h:R.h,d:R.d0,dir:-1,w:R.w,hh:R.hh,len:R.len,t:3,plate:R.plate,m:m.plastic}));
+    K.tag((R.x[0]+R.x[R.x.length-1])/2,R.h+R.hh/2+30,R.d0-(P.noFlange?0:R.len),[0,0,-1],'RA',P.retName);
     if(P.topFilter)K.box(P.topFilter[0],P.topFilter[1],H,H+3,P.topFilter[2],P.topFilter[3],m.body2);}
   /* drain on the left end face */
   const dr=F.drain(K,{axis:'x',x:B.x0,d:P.drain.d,h:P.drain.h,len:22});
@@ -208,11 +211,12 @@ F.C=function(K,P,v){
   if(P.screws)F.screws(K,P.screws,B.d1);
   K.nameplate(P.plate.x,P.plate.h,B.d1+0.8,150,40,'z+',P.id,P.plate.sub);
   /* dims */
-  const dB=rid==='r0'?fTip:P.ret.d0-P.ret.len;
+  const dB=rid==='r0'?fTip:P.ret.d0-(P.noFlange?0:P.ret.len);
+  if(P.noFlange)sTip=Math.max(sTip,B.d1+C.dd);   // 無法蘭：前緣改由電器盒決定
   K.dim([0,0,sTip],[P.L,0,sTip],[0,0,90],String(P.dimL));
   {const sl=P.plates.slot,pd=P.plates.d[0];   // 吊耳（底板吊孔）距離, on the back side like MD-140LB
    K.dim([sl[0],5,pd],[sl[1],5,pd],[0,0,-(pd-dB)-120],String(Math.round(sl[1]-sl[0])));}
-  K.dim([P.L,0,dB],[P.L,0,sTip],[90,0,0],String(P.dimD&&rid!=='r0'?P.dimD:Math.round(sTip-dB)));
+  K.dim([P.L,0,dB],[P.L,0,sTip],[90,0,0],String(P.dimD&&rid!=='r0'&&!P.noFlange?P.dimD:Math.round(sTip-dB)));
   K.dim([B.x0,0,B.d1],[B.x0,H,B.d1],[0,0,150],String(H));
 };
 })();
