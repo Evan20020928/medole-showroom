@@ -29,7 +29,7 @@ Object.keys(SP).forEach(id=>{const s=SP[id];
 
 const T_BRK=2.5,B_BRK=40,LEG=40,HOLE_R=6;
 let TH=null;
-const ERV_PULL=false;   // 濾網／芯體抽取互動開關
+const ERV_PULL=true;   // 濾網／芯體抽取互動開關（依實機剖面照片開放）
 /* textures made once: heat-exchange core (stacked plates, fine diagonal layer lines) and white PM2.5 pleats */
 let CORE_M=null,FIL_M=null,BOARD_M=null;
 function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new TH.CanvasTexture(c);t.encoding=TH.sRGBEncoding;t.wrapS=t.wrapT=TH.RepeatWrapping;t.anisotropy=8;return t;}
@@ -39,6 +39,10 @@ function coreMat(){if(CORE_M)return CORE_M;const t=tex(256,256,(g,W,H)=>{g.fillS
 function boardMat(){if(BOARD_M)return BOARD_M;const t=tex(256,256,(g,W,H)=>{g.fillStyle='#232427';g.fillRect(0,0,W,H);
     for(let i=0;i<5200;i++){const v=55+Math.random()*80|0;g.fillStyle='rgba('+v+','+v+','+(v+3)+','+(.35+Math.random()*.5)+')';g.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*2.2,1+Math.random()*2.2);}});
   t.repeat.set(2,1);BOARD_M=new TH.MeshStandardMaterial({map:t,roughness:.97,metalness:0,envMapIntensity:.5});return BOARD_M;}
+let NW_M=null;
+function nwMat(){if(NW_M)return NW_M;const t=tex(128,128,(g,W,H)=>{g.fillStyle='#eeeeea';g.fillRect(0,0,W,H);   /* 不織布：白色纖維絮狀 */
+    for(let i=0;i<1400;i++){const v=200+Math.random()*50|0;g.strokeStyle='rgba('+v+','+v+','+(v-4)+',.55)';g.lineWidth=.6+Math.random();g.beginPath();const x=Math.random()*W,y=Math.random()*H,a=Math.random()*6.3,l=3+Math.random()*9;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}});
+  t.repeat.set(1/60,1/60);NW_M=new TH.MeshStandardMaterial({map:t,roughness:.95,metalness:0,transparent:true,opacity:.92});return NW_M;}
 function filMat(){if(FIL_M)return FIL_M;const t=tex(256,64,(g,W,H)=>{for(let x=0;x<W;x+=16){const gr=g.createLinearGradient(x,0,x+16,0);gr.addColorStop(0,'#f4f4f1');gr.addColorStop(.5,'#d9dbd8');gr.addColorStop(1,'#f4f4f1');g.fillStyle=gr;g.fillRect(x,0,16,H);}});
   FIL_M=new TH.MeshStandardMaterial({map:t,roughness:.9,metalness:0});return FIL_M;}
 /* 法蘭＋接頭剖面 (r, z)：圓形法蘭盤 Rf → 錐形漸縮 Rc1 → 接頭 R，末端兩道捲邊（實品照片） */
@@ -114,20 +118,30 @@ function build(K,id){
   door.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData.op=o.material.opacity;o.userData.tr=o.material.transparent;}});   // stays opaque until it fades (else it can cover the logo)
   const doorMv={kind:'door',name:'維修門（螺絲固定）',g:door,screws,view:0.45,labels:[['in','裝回','鎖上螺絲'],['side','拆下','轉開螺絲・退出']]};
   /* heat-exchange core: square prism standing on a corner (diamond in the side view), slides out +d */
-  const hd=(H-90)/2,Dc=W-90,cd1=dF-8,cd0=cd1-Dc;
+  const hd=(H-90)/2,Dc=W-90,cd1=dF+0.9,cd0=cd1-Dc;   /* 前端面齊平維修口：拆下維修門即可看到芯體、濾網（實機剖面照片） */
   const core=K.group(()=>{const sh=new TH.Shape();sh.moveTo(0,hd);sh.lineTo(hd,0);sh.lineTo(0,-hd);sh.lineTo(-hd,0);sh.lineTo(0,hd);
       const cm=new TH.Mesh(new TH.ExtrudeGeometry(sh,{depth:Dc,bevelEnabled:false}),coreMat());cm.position.set(K.cx(acx),H/2,K.cz(cd0));cm.castShadow=cm.receiveShadow=true;K.addMesh(cm);
       [[0,hd],[hd,0],[0,-hd],[-hd,0]].forEach(([u,v])=>K.box(acx+u-4,acx+u+4,H/2+v-4,H/2+v+4,cd0,cd1,m.steel));   // aluminium corner rails
-      K.box(acx-26,acx+26,H/2-7,H/2+7,cd1,cd1+8,m.ctrl,2);});                        // pull handle
-  /* two PM2.5 filters lying flush on the two lower faces of the diamond core (斜貼芯體) */
-  const fl=hd*Math.SQRT2*0.94,ft=18;
-  const filters=K.group(()=>[-1,1].forEach(sg=>{const off=hd/2+(ft/2+1.5)/Math.SQRT2,cx=acx+sg*off,cy=H/2-off,rz=-sg*Math.PI/4;   // slab thickness along the face normal (1,-1)·sg → lies flat on the face
-      const fm=new TH.Mesh(new TH.BoxGeometry(ft,fl,Dc-6),filMat());fm.position.set(K.cx(cx),cy,K.cz((cd0+cd1)/2-3));fm.rotation.z=rz;fm.castShadow=true;K.addMesh(fm);
-      const cap=new TH.Mesh(new TH.BoxGeometry(ft+4,fl+4,5),m.ctrl);cap.position.set(K.cx(cx),cy,K.cz(cd1-2.5));cap.rotation.z=rz;K.addMesh(cap);
-      const hdl=new TH.Mesh(new TH.BoxGeometry(8,26,8),m.ctrl);hdl.position.set(K.cx(cx+sg*7/Math.SQRT2),cy-7/Math.SQRT2,K.cz(cd1+4));hdl.rotation.z=rz;K.addMesh(hdl);}));
+      /* 拉環（實機）：芯體端面中央直立的白框，內有黑色拉帶，抓住往外抽出芯體 */
+      K.box(acx-17,acx+17,H/2-0.62*hd,H/2+0.5*hd,cd1-0.2,cd1+0.3,m.label,3);
+      K.box(acx-10,acx+10,H/2-0.55*hd,H/2+0.43*hd,cd1+0.3,cd1+0.5,m.hole);
+      K.box(acx-7,acx+7,H/2-0.5*hd,H/2+0.38*hd,cd1+0.5,cd1+1.9,m.ctrl,3);});
+  /* 初效濾網（不織布）×2：斜貼芯體左右兩個下斜面（OA 入口、RA 入口） */
+  const fl=hd*Math.SQRT2*0.94,ft=10;
+  const filters=K.group(()=>[-1,1].forEach(sg=>{const off=hd/2+(ft/2+1.5)/Math.SQRT2,cx=acx+sg*off,cy=H/2-off,rz=-sg*Math.PI/4;   // slab thickness along the face normal → lies flat on the face
+      const fm=new TH.Mesh(new TH.BoxGeometry(ft,fl,Dc-6),nwMat());fm.position.set(K.cx(cx),cy,K.cz((cd0+cd1)/2-3));fm.rotation.z=rz;fm.castShadow=true;K.addMesh(fm);
+      const cap=new TH.Mesh(new TH.BoxGeometry(ft+4,fl+4,4),m.ctrl);cap.position.set(K.cx(cx),cy,K.cz(cd1-2));cap.rotation.z=rz;K.addMesh(cap);
+      const hdl=new TH.Mesh(new TH.BoxGeometry(8,26,1.6),m.ctrl);hdl.position.set(K.cx(cx+sg*6/Math.SQRT2),cy-6/Math.SQRT2,K.cz(cd1+0.9));hdl.rotation.z=rz;K.addMesh(hdl);}));
+  /* PM2.5 過濾網：直立在 SA（室內新風）入口，芯體右上方（實機剖面照片） */
+  const pt=40,px0=acx+hd+14,px1=px0+pt,ph0=H/2-14,ph1=H-20;
+  const pm=K.group(()=>{K.box(px0,px1,ph0,ph1,cd0+4,cd1,m.ctrl,2);                                   // 黑色外框
+      const pf=new TH.Mesh(new TH.BoxGeometry(pt-8,ph1-ph0-10,Dc-8),filMat());pf.position.set(K.cx((px0+px1)/2),(ph0+ph1)/2,K.cz((cd0+cd1)/2));K.addMesh(pf);   // 白色褶狀濾材
+      K.box(px0+4,px1-4,ph0+5,ph1-5,cd1-0.2,cd1+0.2,m.label);                                       // 前端白色標示面
+      K.box((px0+px1)/2-5,(px0+px1)/2+5,ph1-48,ph1-14,cd1+0.2,cd1+1.9,m.ctrl,2);});                  // 抽取拉片
   movers.push(doorMv,
-    {kind:'slideD',name:'全熱交換芯體',g:core,dist:Dc*0.55,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 55%']]},
-    {kind:'slideD',name:'PM2.5 濾網（2 片）',g:filters,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]});
+    {kind:'slideD',name:'全熱交換芯體（拉環）',g:core,dist:Dc*0.55,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 55%']]},
+    {kind:'slideD',name:'初效濾網（不織布 2 片）',g:filters,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]},
+    {kind:'slideD',name:'PM2.5 過濾網（SA 入口）',g:pm,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]});
   {const mid=['MH-D2DCPMTHZ','MH-D3DCPMTHZ'].includes(id)?0:((cb.x0+cb.x1)/2+acx)/2;   /* 400–1300 CMH：沿長向偏到電器盒與濾網抽取（維修門）中間 */
    K.service({x:mid,d:dF+150+225,w:450,dd:450,title:'建議維修孔 450 × 450 mm'});}   /* 官網型錄尺寸圖：450 × 450 開在維修門（電器盒）側，內緣距機體約 150、外緣 600；沿長向置中 */
   /* 濾網／芯體抽取互動暫時關閉：待確認實際濾網位置與配置後再開（改成 true 即恢復） */
