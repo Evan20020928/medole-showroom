@@ -47,9 +47,7 @@ function boardMat(){if(BOARD_M)return BOARD_M;const t=tex(256,256,(g,W,H)=>{g.fi
     for(let i=0;i<5200;i++){const v=55+Math.random()*80|0;g.fillStyle='rgba('+v+','+v+','+(v+3)+','+(.35+Math.random()*.5)+')';g.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*2.2,1+Math.random()*2.2);}});
   t.repeat.set(2,1);BOARD_M=new TH.MeshStandardMaterial({map:t,roughness:.97,metalness:0,envMapIntensity:.5});return BOARD_M;}
 let NW_M=null;
-function nwMat(){if(NW_M)return NW_M;const t=tex(128,128,(g,W,H)=>{g.fillStyle='#eeeeea';g.fillRect(0,0,W,H);   /* 不織布：白色纖維絮狀 */
-    for(let i=0;i<1400;i++){const v=200+Math.random()*50|0;g.strokeStyle='rgba('+v+','+v+','+(v-4)+',.55)';g.lineWidth=.6+Math.random();g.beginPath();const x=Math.random()*W,y=Math.random()*H,a=Math.random()*6.3,l=3+Math.random()*9;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}});
-  t.repeat.set(1/60,1/60);NW_M=new TH.MeshStandardMaterial({map:t,roughness:.95,metalness:0,transparent:true,opacity:.92});return NW_M;}
+function nwMat(){return NW_M||(NW_M=new TH.MeshStandardMaterial({color:new TH.Color(0xeae4d3).convertSRGBToLinear(),roughness:.92,metalness:0}));}   /* 初效濾網（不織布）：整片米白 */
 function filMat(){if(FIL_M)return FIL_M;const t=tex(256,64,(g,W,H)=>{for(let x=0;x<W;x+=16){const gr=g.createLinearGradient(x,0,x+16,0);gr.addColorStop(0,'#f4f4f1');gr.addColorStop(.5,'#d9dbd8');gr.addColorStop(1,'#f4f4f1');g.fillStyle=gr;g.fillRect(x,0,16,H);}});
   FIL_M=new TH.MeshStandardMaterial({map:t,roughness:.9,metalness:0});return FIL_M;}
 /* 法蘭＋接頭剖面 (r, z)：圓形法蘭盤 Rf → 錐形漸縮 Rc1 → 接頭 R，末端兩道捲邊（實品照片） */
