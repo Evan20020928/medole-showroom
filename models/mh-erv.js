@@ -132,14 +132,15 @@ function build(K,id){
       const fm=new TH.Mesh(new TH.BoxGeometry(ft,fl,Dc-6),nwMat());fm.position.set(K.cx(cx),cy,K.cz((cd0+cd1)/2-3));fm.rotation.z=rz;fm.castShadow=true;K.addMesh(fm);
       const cap=new TH.Mesh(new TH.BoxGeometry(ft+4,fl+4,4),m.ctrl);cap.position.set(K.cx(cx),cy,K.cz(cd1-2));cap.rotation.z=rz;K.addMesh(cap);
       const hdl=new TH.Mesh(new TH.BoxGeometry(8,26,1.6),m.ctrl);hdl.position.set(K.cx(cx+sg*6/Math.SQRT2),cy-6/Math.SQRT2,K.cz(cd1+0.9));hdl.rotation.z=rz;K.addMesh(hdl);}));
-  /* PM2.5 過濾網：直立在 SA（室內新風）入口，芯體右上方（實機剖面照片） */
-  const pt=40,px0=acx+hd+14,px1=px0+pt,ph0=H/2-14,ph1=H-20;
-  const pm=K.group(()=>{K.box(px0,px1,ph0,ph1,cd0+4,cd1,m.ctrl,2);                                   // 黑色外框
-      const pf=new TH.Mesh(new TH.BoxGeometry(pt-8,ph1-ph0-10,Dc-8),filMat());pf.position.set(K.cx((px0+px1)/2),(ph0+ph1)/2,K.cz((cd0+cd1)/2));K.addMesh(pf);   // 白色褶狀濾材
+  /* PM2.5 過濾網：直立在 SA（室內新風）入口，貼著維修門開口右側邊界、上半部（實機剖面照片＋使用者標示） */
+  const pt=Math.round(Math.max(40,Math.min(85,0.13*(ax1-ax0)))),px1=ax1-3,px0=px1-pt,ph1=ah1-3,ph0=ah1-0.58*(ah1-ah0);   /* 貼齊維修口右側邊界；機型越大濾網越寬 */
+  const pm=K.group(()=>{[[ph0,ph0+6],[ph1-6,ph1]].forEach(([a,b])=>K.box(px0,px1,a,b,cd0+4,cd1,m.ctrl,1.5));   // 黑色上下框
+      [[cd0+4,cd0+12],[cd1-8,cd1]].forEach(([a,b])=>K.box(px0,px1,ph0,ph1,a,b,m.ctrl,1.5));                     // 前後端框
+      const pf=new TH.Mesh(new TH.BoxGeometry(pt-4,ph1-ph0-12,Dc-24),filMat());pf.position.set(K.cx((px0+px1)/2),(ph0+ph1)/2,K.cz((cd0+cd1)/2+2));K.addMesh(pf);   // 白色褶狀濾材（側面看得到）
       K.box(px0+4,px1-4,ph0+5,ph1-5,cd1-0.2,cd1+0.2,m.label);                                       // 前端白色標示面
       K.box((px0+px1)/2-5,(px0+px1)/2+5,ph1-48,ph1-14,cd1+0.2,cd1+1.9,m.ctrl,2);});                  // 抽取拉片
   movers.push(doorMv,
-    {kind:'slideD',name:'全熱交換芯體（拉環）',g:core,dist:Dc*0.55,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 55%']]},
+    {kind:'slideD',name:'全熱交換芯體（拉環）',g:core,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]},
     {kind:'slideD',name:'初效濾網（不織布 2 片）',g:filters,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]},
     {kind:'slideD',name:'PM2.5 過濾網（SA 入口）',g:pm,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]});
   {const mid=['MH-D2DCPMTHZ','MH-D3DCPMTHZ'].includes(id)?0:((cb.x0+cb.x1)/2+acx)/2;   /* 400–1300 CMH：沿長向偏到電器盒與濾網抽取（維修門）中間 */
