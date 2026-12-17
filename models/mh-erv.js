@@ -33,6 +33,13 @@ const ERV_PULL=true;   // 濾網／芯體抽取互動開關（依實機剖面照
 /* textures made once: heat-exchange core (stacked plates, fine diagonal layer lines) and white PM2.5 pleats */
 let CORE_M=null,FIL_M=null,BOARD_M=null;
 function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new TH.CanvasTexture(c);t.encoding=TH.sRGBEncoding;t.wrapS=t.wrapT=TH.RepeatWrapping;t.anisotropy=8;return t;}
+let BARK_M=null,WH_M=null,DG_M=null;
+function barkMat(){if(BARK_M)return BARK_M;const t=tex(256,256,(g,W,H)=>{g.fillStyle='#46301f';g.fillRect(0,0,W,H);   /* 芯體交換板：近樹皮色，細密斜向層板紋（實機剖面照片） */
+    for(let i=-H;i<W;i+=4){const k=(i/4)%3;g.strokeStyle=k===0?'rgba(48,32,18,.55)':k===1?'rgba(128,96,64,.45)':'rgba(96,70,44,.4)';g.lineWidth=1.3;g.beginPath();g.moveTo(i,0);g.lineTo(i+H,H);g.stroke();}
+    for(let i=0;i<900;i++){g.fillStyle='rgba(40,26,14,'+(Math.random()*.25)+')';g.fillRect(Math.random()*W,Math.random()*H,1,1+Math.random()*3);}});
+  t.repeat.set(1/110,1/110);BARK_M=new TH.MeshStandardMaterial({map:t,roughness:.95,metalness:0,envMapIntensity:.55});return BARK_M;}
+function whiteMat(){return WH_M||(WH_M=new TH.MeshStandardMaterial({color:new TH.Color(0xf1f0ec).convertSRGBToLinear(),roughness:.55,metalness:0}));}   /* 芯體外框白色 */
+function dgMat(){return DG_M||(DG_M=new TH.MeshStandardMaterial({color:new TH.Color(0x3a3c3f).convertSRGBToLinear(),roughness:.7,metalness:.1}));}       /* PM2.5 外框黑灰 */
 function coreMat(){if(CORE_M)return CORE_M;const t=tex(256,256,(g,W,H)=>{g.fillStyle='#e8e4d8';g.fillRect(0,0,W,H);
     for(let i=-H;i<W;i+=5){g.strokeStyle=i%10?'rgba(120,112,95,.35)':'rgba(90,84,70,.55)';g.lineWidth=1.4;g.beginPath();g.moveTo(i,0);g.lineTo(i+H,H);g.stroke();}});
   t.repeat.set(1/120,1/120);CORE_M=new TH.MeshStandardMaterial({map:t,roughness:.85,metalness:0});return CORE_M;}
@@ -120,8 +127,11 @@ function build(K,id){
   /* heat-exchange core: square prism standing on a corner (diamond in the side view), slides out +d */
   const hd=(H-90)/2,Dc=W-90,cd1=dF+0.9,cd0=cd1-Dc;   /* 前端面齊平維修口：拆下維修門即可看到芯體、濾網（實機剖面照片） */
   const core=K.group(()=>{const sh=new TH.Shape();sh.moveTo(0,hd);sh.lineTo(hd,0);sh.lineTo(0,-hd);sh.lineTo(-hd,0);sh.lineTo(0,hd);
-      const cm=new TH.Mesh(new TH.ExtrudeGeometry(sh,{depth:Dc,bevelEnabled:false}),coreMat());cm.position.set(K.cx(acx),H/2,K.cz(cd0));cm.castShadow=cm.receiveShadow=true;K.addMesh(cm);
-      [[0,hd],[hd,0],[0,-hd],[-hd,0]].forEach(([u,v])=>K.box(acx+u-4,acx+u+4,H/2+v-4,H/2+v+4,cd0,cd1,m.steel));   // aluminium corner rails
+      const cm=new TH.Mesh(new TH.ExtrudeGeometry(sh,{depth:Dc,bevelEnabled:false}),[boardMat(),barkMat()]);cm.position.set(K.cx(acx),H/2,K.cz(cd0));cm.castShadow=cm.receiveShadow=true;K.addMesh(cm);   // 端面黑色泡棉、斜面樹皮色交換板
+      [[0,hd],[hd,0],[0,-hd],[-hd,0]].forEach(([u,v])=>K.box(acx+u-4,acx+u+4,H/2+v-4,H/2+v+4,cd0,cd1,whiteMat()));   // 四角白色框條
+      {const ring=new TH.Shape(),hi=hd-9;ring.moveTo(0,hd);ring.lineTo(hd,0);ring.lineTo(0,-hd);ring.lineTo(-hd,0);ring.lineTo(0,hd);   // 端面白色外框（沿菱形四邊）
+       const hole=new TH.Path();hole.moveTo(0,hi);hole.lineTo(-hi,0);hole.lineTo(0,-hi);hole.lineTo(hi,0);hole.lineTo(0,hi);ring.holes.push(hole);
+       [cd1,cd0-1.2].forEach(z=>{const rm=new TH.Mesh(new TH.ExtrudeGeometry(ring,{depth:1.2,bevelEnabled:false}),whiteMat());rm.position.set(K.cx(acx),H/2,K.cz(z));K.addMesh(rm);});}
       /* 拉環（實機）：芯體端面中央直立的白框，內有黑色拉帶，抓住往外抽出芯體 */
       K.box(acx-17,acx+17,H/2-0.62*hd,H/2+0.5*hd,cd1-0.2,cd1+0.3,m.label,3);
       K.box(acx-10,acx+10,H/2-0.55*hd,H/2+0.43*hd,cd1+0.3,cd1+0.5,m.hole);
@@ -134,10 +144,9 @@ function build(K,id){
       const hdl=new TH.Mesh(new TH.BoxGeometry(8,26,1.6),m.ctrl);hdl.position.set(K.cx(cx+sg*6/Math.SQRT2),cy-6/Math.SQRT2,K.cz(cd1+0.9));hdl.rotation.z=rz;K.addMesh(hdl);}));
   /* PM2.5 過濾網：直立在 SA（室內新風）入口，貼著維修門開口右側邊界、上半部（實機剖面照片＋使用者標示） */
   const pt=Math.round(Math.max(40,Math.min(85,0.13*(ax1-ax0)))),px1=ax1-3,px0=px1-pt,ph1=ah1-3,ph0=ah1-0.58*(ah1-ah0);   /* 貼齊維修口右側邊界；機型越大濾網越寬 */
-  const pm=K.group(()=>{[[ph0,ph0+6],[ph1-6,ph1]].forEach(([a,b])=>K.box(px0,px1,a,b,cd0+4,cd1,m.ctrl,1.5));   // 黑色上下框
-      [[cd0+4,cd0+12],[cd1-8,cd1]].forEach(([a,b])=>K.box(px0,px1,ph0,ph1,a,b,m.ctrl,1.5));                     // 前後端框
+  const pm=K.group(()=>{[[ph0,ph0+6],[ph1-6,ph1]].forEach(([a,b])=>K.box(px0,px1,a,b,cd0+4,cd1,dgMat(),1.5));   // 黑灰上下框
+      [[cd0+4,cd0+12],[cd1-8,cd1]].forEach(([a,b])=>K.box(px0,px1,ph0,ph1,a,b,dgMat(),1.5));                     // 黑灰前後端框（前端面整片黑灰）
       const pf=new TH.Mesh(new TH.BoxGeometry(pt-4,ph1-ph0-12,Dc-24),filMat());pf.position.set(K.cx((px0+px1)/2),(ph0+ph1)/2,K.cz((cd0+cd1)/2+2));K.addMesh(pf);   // 白色褶狀濾材（側面看得到）
-      K.box(px0+4,px1-4,ph0+5,ph1-5,cd1-0.2,cd1+0.2,m.label);                                       // 前端白色標示面
       K.box((px0+px1)/2-5,(px0+px1)/2+5,ph1-48,ph1-14,cd1+0.2,cd1+1.9,m.ctrl,2);});                  // 抽取拉片
   movers.push(doorMv,
     {kind:'slideD',name:'全熱交換芯體（拉環）',g:core,dist:Dc*0.5,door:doorMv,view:0.45,labels:[['in','收回','原位'],['side','抽出','約 50%']]},
